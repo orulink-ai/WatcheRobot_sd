@@ -58,17 +58,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install dependencies in venv
+      - name: Install dependencies in venv (Linux)
+        if: runner.os != 'Windows'
         shell: bash
         run: |
           python -m venv .ci-venv
-          if [ -x .ci-venv/Scripts/python.exe ]; then
-            .ci-venv/Scripts/python.exe -m pip install -r requirements.txt
-            echo "$PWD/.ci-venv/Scripts" >> "$GITHUB_PATH"
-          else
-            .ci-venv/bin/python -m pip install -r requirements.txt
-            echo "$PWD/.ci-venv/bin" >> "$GITHUB_PATH"
-          fi
+          .ci-venv/bin/python -m pip install -r requirements.txt
+          echo "$PWD/.ci-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies in venv (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          python -m venv .ci-venv
+          .\.ci-venv\Scripts\python.exe -m pip install -r requirements.txt
+          "$PWD\.ci-venv\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Check platform entry point
         run: npm run resources:package -- --help

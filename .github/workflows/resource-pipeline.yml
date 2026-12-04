@@ -31,24 +31,44 @@ permissions:
 
 jobs:
   resource-pipeline:
-    name: Resource Pipeline Tests
+    name: Resource Pipeline Tests (${{ matrix.label }})
     strategy:
+      fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+        include:
+          - label: linux
+            runs_on: '["self-hosted", "Linux", "X64", "general-ci"]'
+          - label: windows
+            runs_on: '["self-hosted", "Windows", "X64", "watcher-desktop-ci"]'
+    runs-on: ${{ fromJSON(matrix.runs_on) }}
 
     steps:
       - name: Checkout resource repository
         uses: actions/checkout@v5
 
-      - name: Set up Python
+      - name: Set up Node.js (Linux)
+        if: runner.os != 'Windows'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python (Linux)
+        if: runner.os != 'Windows'
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
 
-      - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+      - name: Install dependencies in venv
+        shell: bash
+        run: |
+          python -m venv .ci-venv
+          if [ -x .ci-venv/Scripts/python.exe ]; then
+            .ci-venv/Scripts/python.exe -m pip install -r requirements.txt
+            echo "$PWD/.ci-venv/Scripts" >> "$GITHUB_PATH"
+          else
+            .ci-venv/bin/python -m pip install -r requirements.txt
+            echo "$PWD/.ci-venv/bin" >> "$GITHUB_PATH"
+          fi
 
       - name: Check platform entry point
         run: npm run resources:package -- --help
@@ -59,16 +79,22 @@ jobs:
   package:
     if: github.event_name == 'workflow_dispatch'
     needs: resource-pipeline
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, X64, general-ci]
     env:
       RELEASE_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
-      - run: python -m pip install -r requirements.txt
+      - shell: bash
+        run: |
+          python -m venv .ci-venv
+          .ci-venv/bin/python -m pip install -r requirements.txt
+          echo "$PWD/.ci-venv/bin" >> "$GITHUB_PATH"
       - run: npm run resources:build -- --version "$RELEASE_VERSION"
       - run: npm run resources:validate
       - run: npm run resources:package -- --version "$RELEASE_VERSION"

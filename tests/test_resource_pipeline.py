@@ -419,6 +419,80 @@ class ResourcePipelineTests(unittest.TestCase):
             expected = [PIPELINE.rgba_to_rgb565(img) for img, _ in frames]
             self.assertEqual(expected, decoded)
 
+    def test_package_emits_verified_regional_device_files_for_incremental_ota(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = self.create_source(root)
+            bundle = root / "bundle"
+            mobile = root / "mobile"
+            dist = root / "dist"
+            PIPELINE.build_resources(source, source / "sound", bundle, mobile, "v0.1.2")
+            global_ota = PIPELINE.package_resources(bundle, mobile, dist, "v0.1.2")
+
+            self.assertEqual("anim--boot.animpack", PIPELINE.flat_release_asset_name("anim/boot.animpack"))
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.flat_release_asset_name("../escape.animpack")
+
+            # Global manifest uses flat-double-dash release attachments + github_* aliases
+            g_files = global_ota["device_files"]
+            self.assertEqual("individual-files", g_files["format"])
+            self.assertEqual("flat-double-dash", g_files["layout"])
+            self.assertEqual(
+                "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.2/",
+                g_files["base_url"],
+            )
+            self.assertEqual(g_files["base_url"], g_files["github_base_url"])
+            self.assertEqual("resource_manifest.json", g_files["manifest"]["name"])
+            self.assertEqual(
+                "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.2/resource_manifest.json",
+                g_files["manifest"]["url"],
+            )
+            self.assertEqual(g_files["manifest"]["url"], g_files["manifest"]["github_url"])
+
+            version_dir = dist / "v0.1.2"
+            manifest = PIPELINE.read_json(version_dir / "files" / "resource_manifest.json")
+            self.assertEqual(len(manifest["files"]), g_files["count"])
+            self.assertEqual(sum(item["size"] for item in manifest["files"]), g_files["size"])
+            self.assertEqual(
+                PIPELINE.sha256_file(version_dir / "files" / "resource_manifest.json"),
+                g_files["manifest"]["sha256"],
+            )
+            for item in manifest["files"]:
+                nested = version_dir / "files" / item["path"]
+                flat = version_dir / "github-assets" / PIPELINE.flat_release_asset_name(item["path"])
+                self.assertTrue(nested.is_file(), f"missing nested {nested}")
+                self.assertTrue(flat.is_file(), f"missing flat {flat}")
+                self.assertEqual(item["sha256"], PIPELINE.sha256_file(flat))
+            self.assertTrue((version_dir / "github-assets" / "resource_manifest.json").is_file())
+
+            # CN manifest uses nested TOS paths and omits github_* fields
+            cn_dir = dist / "cn" / "WatcherRobot" / "sd" / "v0.1.2"
+            cn_ota = PIPELINE.read_json(cn_dir / "ota-manifest.json")
+            c_files = cn_ota["device_files"]
+            self.assertEqual("nested", c_files["layout"])
+            self.assertEqual("https://download.orulink.cn/WatcherRobot/sd/v0.1.2/files/", c_files["base_url"])
+            self.assertNotIn("github_base_url", c_files)
+            self.assertNotIn("github_url", c_files["manifest"])
+            self.assertEqual(
+                "https://download.orulink.cn/WatcherRobot/sd/v0.1.2/files/resource_manifest.json",
+                c_files["manifest"]["url"],
+            )
+            self.assertTrue((cn_dir / "files" / "anim" / "boot.animpack").is_file())
+            self.assertTrue((cn_dir / "files" / "actions" / "boot.json").is_file())
+            self.assertTrue((cn_dir / "files" / "sfx" / "boot.pcm").is_file())
+            self.assertTrue((cn_dir / "files" / "resource_manifest.json").is_file())
+
+            # Tampering with a scatter file causes stage_cn_release verification to fail closed
+            tampered = version_dir / "files" / "anim" / "boot.animpack"
+            tampered.write_bytes(b"corrupt")
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.stage_cn_release(version_dir, global_ota, root / "cn-fail", None)
+
+            # Backward compatibility: legacy v4 manifest without device_files stays schema-valid
+            legacy = dict(cn_ota)
+            legacy.pop("device_files")
+            PIPELINE.schema_validate(legacy, "ota-manifest.schema.json", "legacy-cn")
+
 
 if __name__ == "__main__":
     unittest.main()

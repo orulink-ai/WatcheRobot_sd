@@ -81,4 +81,6 @@ CN 与 GLOBAL 清单均使用 `region`、`archive.url`、`catalog.url`、`mobile
 
 GLOBAL 同时提供传统字段 `github_url` 和 `github_base_url`，与各自的新字段指向同一 GitHub URL。旧版 App 即使选择海外发行，也会校验旧 TOS 域名，并在 GitHub 下载失败后回退到旧桶；需要更新 App 才能读取新分区清单。旧桌面预览器依赖专用的 `desktop.archive`，请升级至支持 mobile_catalog.json 的版本。
 
+自 `v0.1.1` 起，`ota-manifest.json`（仍为 `schema_version: 4` 向后兼容）新增可选 `device_files` 字段供设备端 Wi-Fi 增量 OTA 按需拉取散文件：CN 使用 `nested` 布局（`dist/cn/WatcherRobot/sd/<ver>/files/...`），GLOBAL 使用 `flat-double-dash` 双向可逆扁平布局（`dist/<ver>/github-assets/`，`/` 映射为 `--`）。正式发布配套的 `ota-manifest.json.sig`、`latest.json.sig` 与 `resource_manifest.json.sig` 为原始 ASN.1 DER 格式 ECDSA P-256 签名，复用 ESP32 系统更新统一公钥。
+
 上传中断时，保留原 dist 与该次构建的输入快照。使用同一入口执行 `stage-cn --dist-root dist --version v0.1.1 --cn-index current-releases.json`，先验证版本、整卡包、目录与每个 GIF 的摘要和大小，再从原始打包文件重建国内版本目录及两个指针。失败后修复原始输入再重试。重新导入飞书会生成新的快照时间，恢复既有版本应使用原 dist。

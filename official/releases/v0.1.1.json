@@ -1,0 +1,56 @@
+{
+  "schema_version": 4,
+  "product": "WatcheRobot-S3",
+  "version": "v0.1.1",
+  "layout_revision": 3,
+  "published_at": "2026-11-27T08:23:21Z",
+  "archive": {
+    "name": "watche-sd-resources-v0.1.1.tar.gz",
+    "format": "tar.gz",
+    "size": 14420849,
+    "expanded_size": 18118955,
+    "file_count": 89,
+    "object_count": 86,
+    "sha256": "d240047efcca6119333ea868feba00dd5c0848f6e336362c1960761978595c97",
+    "url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/watche-sd-resources-v0.1.1.tar.gz",
+    "github_url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/watche-sd-resources-v0.1.1.tar.gz"
+  },
+  "catalog": {
+    "name": "catalog.json",
+    "sha256": "0901f640dd9d73ec655a19aa3ce02dc12313ab93dee1f04608d5c423adc0fde4",
+    "url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/catalog.json",
+    "github_url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/catalog.json"
+  },
+  "device_files": {
+    "format": "individual-files",
+    "layout": "flat-double-dash",
+    "count": 88,
+    "size": 18104236,
+    "manifest": {
+      "name": "resource_manifest.json",
+      "size": 14719,
+      "sha256": "97085be0d99dbcfaabb102beb8d38743dcf464556c6abdd9541797c1db4261e5",
+      "url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/resource_manifest.json",
+      "github_url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/resource_manifest.json"
+    },
+    "base_url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/",
+    "github_base_url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/"
+  },
+  "mobile": {
+    "catalog": {
+      "name": "mobile_catalog.json",
+      "size": 21616,
+      "sha256": "7e3091a05e9fbae705b8bc4bacbb1a9c88053fad6f3720be629f3337b3146f35",
+      "url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/mobile_catalog.json",
+      "github_url": "https://github.com/orulink-ai/WatcheRobot_sd/releases/download/v0.1.1/mobile_catalog.json"
+    },
+    "assets": {
+      "format": "individual-gif",
+      "count": 47,
+      "size": 15023838,
+      "base_url": "https://raw.githubusercontent.com/orulink-ai/WatcheRobot_sd/v0.1.1/official/mobile/gif/",
+      "github_base_url": "https://raw.githubusercontent.com/orulink-ai/WatcheRobot_sd/v0.1.1/official/mobile/gif/"
+    }
+  },
+  "region": "global"
+}

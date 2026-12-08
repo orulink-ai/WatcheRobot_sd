@@ -994,6 +994,19 @@ def validate_packaged_device_archive(archive: Path) -> dict[str, int]:
         return validate_device_playback_contract(catalog, root, load_policy())
 
 
+DEVICE_FILE_PATH_RE = re.compile(
+    r"^(anim/[a-z][a-z0-9_]{0,22}\.animpack|actions/[a-z][a-z0-9_]{0,22}\.json|"
+    r"sfx/[a-z][a-z0-9_]{0,22}\.pcm|catalog\.json|fixed_states\.json|resource_manifest\.json)$"
+)
+
+
+def flat_release_asset_name(relative_path: str) -> str:
+    """Bijective flat filename mapping for GitHub Release attachments (`/` -> `--`)."""
+    if not isinstance(relative_path, str) or not DEVICE_FILE_PATH_RE.fullmatch(relative_path):
+        raise ResourceError(f"Unsafe SD resource relative path: {relative_path!r}")
+    return relative_path.replace("/", "--")
+
+
 def version_tuple(version: str) -> tuple[int, ...]:
     if not re.fullmatch(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", version):
         raise ResourceError(f"Invalid release version: {version}")
@@ -1019,6 +1032,23 @@ def regional_manifest(source: dict[str, Any], region: str) -> dict[str, Any]:
                         f"https://raw.githubusercontent.com/orulink-ai/WatcheRobot_sd/{version}/official/mobile/gif/")
     if region == "global":
         gifs["github_base_url"] = gifs["base_url"]
+    if "device_files" in ota:
+        df = ota["device_files"]
+        for key in ("tos_base_url", "tos_uri", "github_base_url"):
+            df.pop(key, None)
+        df_manifest = df["manifest"]
+        for key in ("tos_url", "tos_uri", "github_url"):
+            df_manifest.pop(key, None)
+        if region == "cn":
+            df["layout"] = "nested"
+            df["base_url"] = f"{base}/{version}/files/"
+            df_manifest["url"] = f"{base}/{version}/files/{df_manifest['name']}"
+        else:
+            df["layout"] = "flat-double-dash"
+            df["base_url"] = f"{base}/{version}/"
+            df["github_base_url"] = df["base_url"]
+            df_manifest["url"] = f"{base}/{version}/{df_manifest['name']}"
+            df_manifest["github_url"] = df_manifest["url"]
     schema_validate(ota, "ota-manifest.schema.json", "ota-manifest.json")
     return ota
 
@@ -1028,6 +1058,34 @@ def verify_assets(directory: Path, ota: dict[str, Any]) -> dict[str, Any]:
         path = directory / asset["name"]
         if sha256_file(path) != asset["sha256"] or path.stat().st_size != asset.get("size", path.stat().st_size):
             raise ResourceError(f"Release asset differs from manifest: {path.name}")
+    if "device_files" in ota:
+        df = ota["device_files"]
+        df_manifest_meta = df["manifest"]
+        manifest_path = directory / "files" / df_manifest_meta["name"]
+        if (
+            not manifest_path.is_file()
+            or manifest_path.stat().st_size != df_manifest_meta["size"]
+            or sha256_file(manifest_path) != df_manifest_meta["sha256"]
+        ):
+            raise ResourceError("Staged device resource_manifest.json differs from OTA manifest")
+        resource_manifest = read_json(manifest_path)
+        schema_validate(resource_manifest, "resource-manifest.schema.json", str(manifest_path))
+        if resource_manifest["bundle_version"] != ota["version"]:
+            raise ResourceError("Device resource_manifest.json version differs from release")
+        total_device_bytes = 0
+        for item in resource_manifest["files"]:
+            rel = item["path"]
+            flat_release_asset_name(rel)
+            file_path = directory / "files" / rel
+            if (
+                not file_path.is_file()
+                or file_path.stat().st_size != item["size"]
+                or sha256_file(file_path) != item["sha256"]
+            ):
+                raise ResourceError(f"Staged device file differs from resource_manifest.json: {rel}")
+            total_device_bytes += item["size"]
+        if len(resource_manifest["files"]) != df["count"] or total_device_bytes != df["size"]:
+            raise ResourceError("Device file count or total size differs from OTA manifest")
     catalog = read_json(directory / "mobile_catalog.json")
     schema_validate(catalog, "mobile-catalog.schema.json", "mobile_catalog.json")
     if catalog["version"] != ota["version"]:
@@ -1067,6 +1125,16 @@ def stage_cn_release(directory: Path, ota: dict[str, Any], root: Path, index: Pa
             path = Path("mobile/gif") / (item["id"] + ".gif")
             (staged / path).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(directory / path, staged / path)
+        if "device_files" in manifest:
+            src_manifest_path = directory / "files" / "resource_manifest.json"
+            dst_manifest_path = staged / "files" / "resource_manifest.json"
+            dst_manifest_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src_manifest_path, dst_manifest_path)
+            resource_manifest = read_json(src_manifest_path)
+            for item in resource_manifest["files"]:
+                rel = Path("files") / item["path"]
+                (staged / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(directory / rel, staged / rel)
         verify_assets(staged, manifest)
         write_json(staged / "ota-manifest.json", manifest)
         write_json(temp / "releases.json", {"releases": [releases[v] for v in sorted(releases, key=version_tuple, reverse=True)]})
@@ -1141,6 +1209,25 @@ def package_resources(
         )
     mobile_size = sum(expression["preview_size"] for expression in mobile_catalog["expressions"])
 
+    nested_files_root = version_dir / "files"
+    github_assets_root = version_dir / "github-assets"
+    nested_files_root.mkdir(parents=True)
+    github_assets_root.mkdir(parents=True)
+    manifest_source = bundle / "resource_manifest.json"
+    nested_manifest_target = nested_files_root / "resource_manifest.json"
+    shutil.copyfile(manifest_source, nested_manifest_target)
+    shutil.copyfile(manifest_source, github_assets_root / "resource_manifest.json")
+    device_files_total_size = 0
+    for item in manifest["files"]:
+        rel = item["path"]
+        flat_name = flat_release_asset_name(rel)
+        src = bundle / rel
+        dst_nested = nested_files_root / rel
+        dst_nested.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst_nested)
+        shutil.copyfile(src, github_assets_root / flat_name)
+        device_files_total_size += item["size"]
+
     ota = {
         "schema_version": 4,
         "product": "WatcheRobot-S3",
@@ -1159,6 +1246,17 @@ def package_resources(
         "catalog": {
             "name": "catalog.json",
             "sha256": sha256_file(catalog_target),
+        },
+        "device_files": {
+            "format": "individual-files",
+            "layout": "flat-double-dash",
+            "count": len(manifest["files"]),
+            "size": device_files_total_size,
+            "manifest": {
+                "name": "resource_manifest.json",
+                "size": nested_manifest_target.stat().st_size,
+                "sha256": sha256_file(nested_manifest_target),
+            },
         },
         "mobile": {
             "catalog": {

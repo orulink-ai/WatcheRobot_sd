@@ -78,6 +78,31 @@
         }
       }
     },
+    "device_files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "layout", "count", "size", "manifest", "base_url"],
+      "properties": {
+        "format": {"const": "individual-files"},
+        "layout": {"enum": ["nested", "flat-double-dash"]},
+        "count": {"type": "integer", "minimum": 1, "maximum": 512},
+        "size": {"type": "integer", "minimum": 1},
+        "manifest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "size", "sha256", "url"],
+          "properties": {
+            "name": {"const": "resource_manifest.json"},
+            "size": {"type": "integer", "minimum": 1, "maximum": 262144},
+            "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+            "url": {"type": "string", "format": "uri"},
+            "github_url": {"type": "string", "format": "uri"}
+          }
+        },
+        "base_url": {"type": "string", "format": "uri"},
+        "github_base_url": {"type": "string", "format": "uri"}
+      }
+    },
     "region": {"enum": ["cn", "global"]}
   },
   "if": {"properties": {"region": {"const": "global"}}},
@@ -85,7 +110,11 @@
     "properties": {
       "archive": {"required": ["github_url"]},
       "catalog": {"required": ["github_url"]},
-      "mobile": {"properties": {"catalog": {"required": ["github_url"]}, "assets": {"required": ["github_base_url"]}}}
+      "mobile": {"properties": {"catalog": {"required": ["github_url"]}, "assets": {"required": ["github_base_url"]}}},
+      "device_files": {
+        "required": ["github_base_url"],
+        "properties": {"manifest": {"required": ["github_url"]}}
+      }
     }
   },
   "else": {
@@ -97,6 +126,10 @@
           "catalog": {"not": {"required": ["github_url"]}},
           "assets": {"not": {"required": ["github_base_url"]}}
         }
+      },
+      "device_files": {
+        "not": {"required": ["github_base_url"]},
+        "properties": {"manifest": {"not": {"required": ["github_url"]}}}
       }
     }
   }

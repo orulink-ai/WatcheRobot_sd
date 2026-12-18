@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "Watcher expression overview",
-  "imported_at": "2026-11-27T08:23:21Z",
+  "imported_at": "2026-12-18T03:56:12Z",
   "records": [
     {
       "source_record_id": "recvdwKxW8TQzA",
@@ -706,6 +706,456 @@
       "order": 46,
       "gif": "gif/no_network.gif",
       "action": null,
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jPG3wSJvd",
+      "source_label": "watcher-戴耳机-结束",
+      "display_name": "戴耳机-结束",
+      "display_names": {
+        "zh-Hans": "戴耳机-结束",
+        "en": "Headset End",
+        "ja": "ヘッドホン（終了）"
+      },
+      "resource_id": "headset_end",
+      "order": 47,
+      "gif": "gif/headset_end.gif",
+      "action": "actions/headset_end.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jP0tPChFd",
+      "source_label": "watcher-游泳-开始",
+      "display_name": "游泳-开始",
+      "display_names": {
+        "zh-Hans": "游泳-开始",
+        "en": "Swimming Start",
+        "ja": "潜水（開始）"
+      },
+      "resource_id": "swimming_start",
+      "order": 48,
+      "gif": "gif/swimming_start.gif",
+      "action": "actions/swimming_start.json",
+      "sound": "sound/swimming_start.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP0vARM8b",
+      "source_label": "watcher-游泳-中间-蓝鱼",
+      "display_name": "游泳-中间-蓝鱼",
+      "display_names": {
+        "zh-Hans": "游泳-中间-蓝鱼",
+        "en": "Swimming Loop Bluefish",
+        "ja": "潜水（青い魚）"
+      },
+      "resource_id": "swimming_loop_bluefish",
+      "order": 49,
+      "gif": "gif/swimming_loop_bluefish.gif",
+      "action": "actions/swimming_loop_bluefish.json",
+      "sound": "sound/swimming_loop_bluefish.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP0w7NyJA",
+      "source_label": "watcher-游泳-中间-红鱼",
+      "display_name": "游泳-中间-红鱼",
+      "display_names": {
+        "zh-Hans": "游泳-中间-红鱼",
+        "en": "Swimming Loop Redfish",
+        "ja": "潜水（赤い魚）"
+      },
+      "resource_id": "swimming_loop_redfish",
+      "order": 50,
+      "gif": "gif/swimming_loop_redfish.gif",
+      "action": "actions/swimming_loop_redfish.json",
+      "sound": "sound/swimming_loop_redfish.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP0xiEnD6",
+      "source_label": "watcher-游泳-中间-黄鱼",
+      "display_name": "游泳-中间-黄鱼",
+      "display_names": {
+        "zh-Hans": "游泳-中间-黄鱼",
+        "en": "Swimming Loop Yellow",
+        "ja": "潜水（黄色い魚）"
+      },
+      "resource_id": "swimming_loop_yellow",
+      "order": 51,
+      "gif": "gif/swimming_loop_yellow.gif",
+      "action": "actions/swimming_loop_yellow.json",
+      "sound": "sound/swimming_loop_yellow.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP0ykxLjl",
+      "source_label": "watcher-游泳-中间-鲨鱼",
+      "display_name": "游泳-中间-鲨鱼",
+      "display_names": {
+        "zh-Hans": "游泳-中间-鲨鱼",
+        "en": "Swimming Loop Shark",
+        "ja": "潜水（サメ）"
+      },
+      "resource_id": "swimming_loop_shark",
+      "order": 52,
+      "gif": "gif/swimming_loop_shark.gif",
+      "action": "actions/swimming_loop_shark.json",
+      "sound": "sound/swimming_loop_shark.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP0zvvE7r",
+      "source_label": "watcher-游泳-结束",
+      "display_name": "游泳-结束",
+      "display_names": {
+        "zh-Hans": "游泳-结束",
+        "en": "Swimming End",
+        "ja": "潜水（終了）"
+      },
+      "resource_id": "swimming_end",
+      "order": 53,
+      "gif": "gif/swimming_end.gif",
+      "action": "actions/swimming_end.json",
+      "sound": "sound/swimming_end.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP10v9T7z",
+      "source_label": "watcher-睡觉-开始",
+      "display_name": "睡觉-开始",
+      "display_names": {
+        "zh-Hans": "睡觉-开始",
+        "en": "Sleep Start",
+        "ja": "睡眠（開始）"
+      },
+      "resource_id": "sleep_start",
+      "order": 54,
+      "gif": "gif/sleep_start.gif",
+      "action": "actions/sleep_start.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jP2mbAevu",
+      "source_label": "watcher-睡觉-中间-正常",
+      "display_name": "睡觉-中间-正常",
+      "display_names": {
+        "zh-Hans": "睡觉-中间-正常",
+        "en": "Sleep Loop 1",
+        "ja": "睡眠（通常）"
+      },
+      "resource_id": "sleep_loop1",
+      "order": 55,
+      "gif": "gif/sleep_loop1.gif",
+      "action": "actions/sleep_loop1.json",
+      "sound": "sound/sleep_loop1.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP2oHske3",
+      "source_label": "watcher-睡觉-中间-鼻涕泡",
+      "display_name": "睡觉-中间-鼻涕泡",
+      "display_names": {
+        "zh-Hans": "睡觉-中间-鼻涕泡",
+        "en": "Sleep Loop 2",
+        "ja": "睡眠（鼻ちょうちん）"
+      },
+      "resource_id": "sleep_loop2",
+      "order": 56,
+      "gif": "gif/sleep_loop2.gif",
+      "action": "actions/sleep_loop2.json",
+      "sound": "sound/sleep_loop2.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP2pEaMpT",
+      "source_label": "watcher-睡觉-结束",
+      "display_name": "睡觉-结束",
+      "display_names": {
+        "zh-Hans": "睡觉-结束",
+        "en": "Sleep End",
+        "ja": "睡眠（終了）"
+      },
+      "resource_id": "sleep_end",
+      "order": 57,
+      "gif": "gif/sleep_end.gif",
+      "action": "actions/sleep_end.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jP2qPtqIJ",
+      "source_label": "watcher-代码-开始",
+      "display_name": "代码-开始",
+      "display_names": {
+        "zh-Hans": "代码-开始",
+        "en": "Coding Start",
+        "ja": "コーディング（開始）"
+      },
+      "resource_id": "coding_start",
+      "order": 58,
+      "gif": "gif/coding_start.gif",
+      "action": "actions/coding_start.json",
+      "sound": "sound/coding_start.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP2rJKtLI",
+      "source_label": "watcher-代码-中间-敲代码",
+      "display_name": "代码-中间-敲代码",
+      "display_names": {
+        "zh-Hans": "代码-中间-敲代码",
+        "en": "Coding Loop Work",
+        "ja": "コーディング（タイピング）"
+      },
+      "resource_id": "coding_loop_work",
+      "order": 59,
+      "gif": "gif/coding_loop_work.gif",
+      "action": "actions/coding_loop_work.json",
+      "sound": "sound/coding_loop_work.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP2sKWrG0",
+      "source_label": "watcher-代码-中间-查资料",
+      "display_name": "代码-中间-查资料",
+      "display_names": {
+        "zh-Hans": "代码-中间-查资料",
+        "en": "Coding Loop Check",
+        "ja": "コーディング（調べもの）"
+      },
+      "resource_id": "coding_loop_check",
+      "order": 60,
+      "gif": "gif/coding_loop_check.gif",
+      "action": "actions/coding_loop_check.json",
+      "sound": "sound/coding_loop_check.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP2t66mzv",
+      "source_label": "watcher-代码-中间-思考",
+      "display_name": "代码-中间-思考",
+      "display_names": {
+        "zh-Hans": "代码-中间-思考",
+        "en": "Coding Loop Think",
+        "ja": "コーディング（考え中）"
+      },
+      "resource_id": "coding_loop_think",
+      "order": 61,
+      "gif": "gif/coding_loop_think.gif",
+      "action": "actions/coding_loop_think.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jP2ujU0an",
+      "source_label": "watcher-代码-结束",
+      "display_name": "代码-结束",
+      "display_names": {
+        "zh-Hans": "代码-结束",
+        "en": "Coding End",
+        "ja": "コーディング（終了）"
+      },
+      "resource_id": "coding_end",
+      "order": 62,
+      "gif": "gif/coding_end.gif",
+      "action": "actions/coding_end.json",
+      "sound": "sound/coding_end.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP762yNIM",
+      "source_label": "watcher-钓鱼-开始",
+      "display_name": "钓鱼-开始",
+      "display_names": {
+        "zh-Hans": "钓鱼-开始",
+        "en": "Fishing Start",
+        "ja": "釣り（開始）"
+      },
+      "resource_id": "fishing_start",
+      "order": 63,
+      "gif": "gif/fishing_start.gif",
+      "action": "actions/fishing_start.json",
+      "sound": "sound/fishing_start.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP77GArTD",
+      "source_label": "watcher-钓鱼-中间1",
+      "display_name": "钓鱼-中间1",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间1",
+        "en": "Fishing Loop 1",
+        "ja": "釣り1"
+      },
+      "resource_id": "fishing_loop1",
+      "order": 64,
+      "gif": "gif/fishing_loop1.gif",
+      "action": "actions/fishing_loop1.json",
+      "sound": "sound/fishing_loop1.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP78DNhaG",
+      "source_label": "watcher-钓鱼-中间2",
+      "display_name": "钓鱼-中间2",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间2",
+        "en": "Fishing Loop 2",
+        "ja": "釣り2"
+      },
+      "resource_id": "fishing_loop2",
+      "order": 65,
+      "gif": "gif/fishing_loop2.gif",
+      "action": "actions/fishing_loop2.json",
+      "sound": "sound/fishing_loop2.mp3"
+    },
+    {
+      "source_record_id": "reczz28jP79zRyyX",
+      "source_label": "watcher-钓鱼-中间3",
+      "display_name": "钓鱼-中间3",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间3",
+        "en": "Fishing Loop 3",
+        "ja": "釣り3"
+      },
+      "resource_id": "fishing_loop3",
+      "order": 66,
+      "gif": "gif/fishing_loop3.gif",
+      "action": "actions/fishing_loop3.json",
+      "sound": "sound/fishing_loop3.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPC3hPsHV",
+      "source_label": "watcher-钓鱼-中间4",
+      "display_name": "钓鱼-中间4",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间4",
+        "en": "Fishing Loop 4",
+        "ja": "釣り4"
+      },
+      "resource_id": "fishing_loop4",
+      "order": 67,
+      "gif": "gif/fishing_loop4.gif",
+      "action": "actions/fishing_loop4.json",
+      "sound": "sound/fishing_loop4.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPC52UdYV",
+      "source_label": "watcher-钓鱼-中间-蓝鱼",
+      "display_name": "钓鱼-中间-蓝鱼",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-蓝鱼",
+        "en": "Fishing Loop Bluefish",
+        "ja": "釣り（青い魚）"
+      },
+      "resource_id": "fishing_loop_bluefish",
+      "order": 68,
+      "gif": "gif/fishing_loop_bluefish.gif",
+      "action": "actions/fishing_loop_bluefish.json",
+      "sound": "sound/fishing_loop_bluefish.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPC5dhS8H",
+      "source_label": "watcher-钓鱼-中间-红鱼",
+      "display_name": "钓鱼-中间-红鱼",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-红鱼",
+        "en": "Fishing Loop Redfish",
+        "ja": "釣り（赤い魚）"
+      },
+      "resource_id": "fishing_loop_redfish",
+      "order": 69,
+      "gif": "gif/fishing_loop_redfish.gif",
+      "action": "actions/fishing_loop_redfish.json",
+      "sound": "sound/fishing_loop_redfish.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPC6vKzFh",
+      "source_label": "watcher-钓鱼-中间-鞋子",
+      "display_name": "钓鱼-中间-鞋子",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-鞋子",
+        "en": "Fishing Loop Shoe",
+        "ja": "釣り（長靴）"
+      },
+      "resource_id": "fishing_loop_shoe",
+      "order": 70,
+      "gif": "gif/fishing_loop_shoe.gif",
+      "action": "actions/fishing_loop_shoe.json",
+      "sound": "sound/fishing_loop_shoe.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPC7gnQOR",
+      "source_label": "watcher-钓鱼-中间-鲨鱼",
+      "display_name": "钓鱼-中间-鲨鱼",
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-鲨鱼",
+        "en": "Fishing Loop Shark",
+        "ja": "釣り（サメ）"
+      },
+      "resource_id": "fishing_loop_shark",
+      "order": 71,
+      "gif": "gif/fishing_loop_shark.gif",
+      "action": "actions/fishing_loop_shark.json",
+      "sound": "sound/fishing_loop_shark.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPC96I8B4",
+      "source_label": "watcher-钓鱼-结束",
+      "display_name": "钓鱼-结束",
+      "display_names": {
+        "zh-Hans": "钓鱼-结束",
+        "en": "Fishing End",
+        "ja": "釣り（終了）"
+      },
+      "resource_id": "fishing_end",
+      "order": 72,
+      "gif": "gif/fishing_end.gif",
+      "action": "actions/fishing_end.json",
+      "sound": "sound/fishing_end.mp3"
+    },
+    {
+      "source_record_id": "reczz28jPCAiEK3c",
+      "source_label": "watcher-戴耳机-开始",
+      "display_name": "戴耳机-开始",
+      "display_names": {
+        "zh-Hans": "戴耳机-开始",
+        "en": "Headset Start",
+        "ja": "ヘッドホン（開始）"
+      },
+      "resource_id": "headset_start",
+      "order": 73,
+      "gif": "gif/headset_start.gif",
+      "action": "actions/headset_start.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jPG0zxJQj",
+      "source_label": "watcher-戴耳机-中间-开心",
+      "display_name": "戴耳机-中间-开心",
+      "display_names": {
+        "zh-Hans": "戴耳机-中间-开心",
+        "en": "Headset Loop Happy",
+        "ja": "ヘッドホン（楽しい）"
+      },
+      "resource_id": "headset_loop_happy",
+      "order": 74,
+      "gif": "gif/headset_loop_happy.gif",
+      "action": "actions/headset_loop_happy.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jPG1meZXG",
+      "source_label": "watcher-戴耳机-中间-闭眼",
+      "display_name": "戴耳机-中间-闭眼",
+      "display_names": {
+        "zh-Hans": "戴耳机-中间-闭眼",
+        "en": "Headset Loop Closeeyes",
+        "ja": "ヘッドホン（目を閉じる）"
+      },
+      "resource_id": "headset_loop_closeeyes",
+      "order": 75,
+      "gif": "gif/headset_loop_closeeyes.gif",
+      "action": "actions/headset_loop_closeeyes.json",
+      "sound": null
+    },
+    {
+      "source_record_id": "reczz28jPG2iXUDW",
+      "source_label": "watcher-戴耳机-中间-唱歌",
+      "display_name": "戴耳机-中间-唱歌",
+      "display_names": {
+        "zh-Hans": "戴耳机-中间-唱歌",
+        "en": "Headset Loop Openmouth",
+        "ja": "ヘッドホン（歌う）"
+      },
+      "resource_id": "headset_loop_openmouth",
+      "order": 76,
+      "gif": "gif/headset_loop_openmouth.gif",
+      "action": "actions/headset_loop_openmouth.json",
       "sound": null
     }
   ]

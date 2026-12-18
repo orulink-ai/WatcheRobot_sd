@@ -1,0 +1,87 @@
+{
+  "scene_name": "headset_loop_openmouth",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 155,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "headset_loop_openmouth_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 155,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "headset_loop_openmouth_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 14,
+          "active_axis": "x",
+          "rotation_angle": 126
+        },
+        {
+          "frame_number": 29,
+          "active_axis": "x",
+          "rotation_angle": 119
+        },
+        {
+          "frame_number": 44,
+          "active_axis": "x",
+          "rotation_angle": 127
+        },
+        {
+          "frame_number": 60,
+          "active_axis": "x",
+          "rotation_angle": 119
+        },
+        {
+          "frame_number": 75,
+          "active_axis": "x",
+          "rotation_angle": 127
+        },
+        {
+          "frame_number": 90,
+          "active_axis": "x",
+          "rotation_angle": 119
+        },
+        {
+          "frame_number": 105,
+          "active_axis": "x",
+          "rotation_angle": 127
+        },
+        {
+          "frame_number": 121,
+          "active_axis": "x",
+          "rotation_angle": 119
+        },
+        {
+          "frame_number": 138,
+          "active_axis": "x",
+          "rotation_angle": 127
+        },
+        {
+          "frame_number": 155,
+          "active_axis": "x",
+          "rotation_angle": 120
+        }
+      ]
+    }
+  ]
+}

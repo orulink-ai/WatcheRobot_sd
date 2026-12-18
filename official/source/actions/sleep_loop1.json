@@ -1,0 +1,47 @@
+{
+  "scene_name": "sleep_loop1",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 200,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "sleep_loop1_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 200,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "sleep_loop1_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 102
+        },
+        {
+          "frame_number": 100,
+          "active_axis": "x",
+          "rotation_angle": 106
+        },
+        {
+          "frame_number": 200,
+          "active_axis": "x",
+          "rotation_angle": 102
+        }
+      ]
+    }
+  ]
+}

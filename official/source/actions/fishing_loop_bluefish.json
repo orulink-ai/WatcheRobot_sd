@@ -1,0 +1,72 @@
+{
+  "scene_name": "fishing_loop_bluefish",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 315,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "fishing_loop_bluefish_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 202,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 234,
+          "active_axis": "z",
+          "rotation_angle": 103
+        },
+        {
+          "frame_number": 287,
+          "active_axis": "z",
+          "rotation_angle": 103
+        },
+        {
+          "frame_number": 315,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "fishing_loop_bluefish_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 111
+        },
+        {
+          "frame_number": 125,
+          "active_axis": "x",
+          "rotation_angle": 111
+        },
+        {
+          "frame_number": 152,
+          "active_axis": "x",
+          "rotation_angle": 122
+        },
+        {
+          "frame_number": 287,
+          "active_axis": "x",
+          "rotation_angle": 122
+        },
+        {
+          "frame_number": 315,
+          "active_axis": "x",
+          "rotation_angle": 111
+        }
+      ]
+    }
+  ]
+}

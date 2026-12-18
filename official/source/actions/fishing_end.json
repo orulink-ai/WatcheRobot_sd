@@ -1,0 +1,52 @@
+{
+  "scene_name": "fishing_end",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 125,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "fishing_end_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 125,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "fishing_end_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 111
+        },
+        {
+          "frame_number": 18,
+          "active_axis": "x",
+          "rotation_angle": 111
+        },
+        {
+          "frame_number": 41,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 125,
+          "active_axis": "x",
+          "rotation_angle": 120
+        }
+      ]
+    }
+  ]
+}

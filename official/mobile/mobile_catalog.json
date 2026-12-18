@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "format": "watche-mobile-expression-catalog",
-  "version": "v0.1.0",
-  "content_hash": "bd88c172dca8e0889e1e8666395f6a3194bca59f57ceffe9ebf75fe7d936fc64",
+  "version": "v0.1.3",
+  "content_hash": "dc39358def07621cee5ba989105baeff9e815224ebd689eb0a372b9f68828ed9",
   "expressions": [
     {
       "id": "custom3",
@@ -793,6 +793,538 @@
         "zh-Hans": "无网络",
         "en": "No Network",
         "ja": "ネット未接続"
+      }
+    },
+    {
+      "id": "headset_end",
+      "display_name": "戴耳机-结束",
+      "order": 47,
+      "preview": "gif/headset_end.gif",
+      "preview_sha256": "f2fac7a1334df979d61f1fb772e628d2539262a91b3fe4cd1963ec883a084f99",
+      "preview_size": 65439,
+      "device": {
+        "image_name": "headset_end",
+        "action_file": "headset_end"
+      },
+      "display_names": {
+        "zh-Hans": "戴耳机-结束",
+        "en": "Headset End",
+        "ja": "ヘッドホン（終了）"
+      }
+    },
+    {
+      "id": "swimming_start",
+      "display_name": "游泳-开始",
+      "order": 48,
+      "preview": "gif/swimming_start.gif",
+      "preview_sha256": "1da12ba9c13e2e2c06df960066be1ada8c28d60bd89717fd8e4d947f19dc3ca2",
+      "preview_size": 575163,
+      "device": {
+        "image_name": "swimming_start",
+        "action_file": "swimming_start",
+        "sound_file": "swimming_start"
+      },
+      "display_names": {
+        "zh-Hans": "游泳-开始",
+        "en": "Swimming Start",
+        "ja": "潜水（開始）"
+      }
+    },
+    {
+      "id": "swimming_loop_bluefish",
+      "display_name": "游泳-中间-蓝鱼",
+      "order": 49,
+      "preview": "gif/swimming_loop_bluefish.gif",
+      "preview_sha256": "d9669e30edf55131c7021a723601a7675660bb9e39982a4295916fb95b850ce9",
+      "preview_size": 1080936,
+      "device": {
+        "image_name": "swimming_loop_bluefish",
+        "action_file": "swimming_loop_bluefish",
+        "sound_file": "swimming_loop_bluefish"
+      },
+      "display_names": {
+        "zh-Hans": "游泳-中间-蓝鱼",
+        "en": "Swimming Loop Bluefish",
+        "ja": "潜水（青い魚）"
+      }
+    },
+    {
+      "id": "swimming_loop_redfish",
+      "display_name": "游泳-中间-红鱼",
+      "order": 50,
+      "preview": "gif/swimming_loop_redfish.gif",
+      "preview_sha256": "00470740119e891920c9e4e8099df4ba2fc458364a9a81e1c2ee15f96aebd449",
+      "preview_size": 522822,
+      "device": {
+        "image_name": "swimming_loop_redfish",
+        "action_file": "swimming_loop_redfish",
+        "sound_file": "swimming_loop_redfish"
+      },
+      "display_names": {
+        "zh-Hans": "游泳-中间-红鱼",
+        "en": "Swimming Loop Redfish",
+        "ja": "潜水（赤い魚）"
+      }
+    },
+    {
+      "id": "swimming_loop_yellow",
+      "display_name": "游泳-中间-黄鱼",
+      "order": 51,
+      "preview": "gif/swimming_loop_yellow.gif",
+      "preview_sha256": "fe86f78a7ddee5f264368b734e98d6a521041f33fc2a72d095a81df7dd41d5bc",
+      "preview_size": 1300346,
+      "device": {
+        "image_name": "swimming_loop_yellow",
+        "action_file": "swimming_loop_yellow",
+        "sound_file": "swimming_loop_yellow"
+      },
+      "display_names": {
+        "zh-Hans": "游泳-中间-黄鱼",
+        "en": "Swimming Loop Yellow",
+        "ja": "潜水（黄色い魚）"
+      }
+    },
+    {
+      "id": "swimming_loop_shark",
+      "display_name": "游泳-中间-鲨鱼",
+      "order": 52,
+      "preview": "gif/swimming_loop_shark.gif",
+      "preview_sha256": "65dde10e46b371c39ae75ae1d62a4b40f5e930cdc0bd046a906e7cd0b042295b",
+      "preview_size": 1624653,
+      "device": {
+        "image_name": "swimming_loop_shark",
+        "action_file": "swimming_loop_shark",
+        "sound_file": "swimming_loop_shark"
+      },
+      "display_names": {
+        "zh-Hans": "游泳-中间-鲨鱼",
+        "en": "Swimming Loop Shark",
+        "ja": "潜水（サメ）"
+      }
+    },
+    {
+      "id": "swimming_end",
+      "display_name": "游泳-结束",
+      "order": 53,
+      "preview": "gif/swimming_end.gif",
+      "preview_sha256": "57204a3d4675f440426213ede5ee09e50fc83f21f1312843a7ef43a2f648401c",
+      "preview_size": 374919,
+      "device": {
+        "image_name": "swimming_end",
+        "action_file": "swimming_end",
+        "sound_file": "swimming_end"
+      },
+      "display_names": {
+        "zh-Hans": "游泳-结束",
+        "en": "Swimming End",
+        "ja": "潜水（終了）"
+      }
+    },
+    {
+      "id": "sleep_start",
+      "display_name": "睡觉-开始",
+      "order": 54,
+      "preview": "gif/sleep_start.gif",
+      "preview_sha256": "7a9679976bfcfe4ee75bc24bb0d4476f4a2157927f8813aab7d0c7a1de07e84d",
+      "preview_size": 94261,
+      "device": {
+        "image_name": "sleep_start",
+        "action_file": "sleep_start"
+      },
+      "display_names": {
+        "zh-Hans": "睡觉-开始",
+        "en": "Sleep Start",
+        "ja": "睡眠（開始）"
+      }
+    },
+    {
+      "id": "sleep_loop1",
+      "display_name": "睡觉-中间-正常",
+      "order": 55,
+      "preview": "gif/sleep_loop1.gif",
+      "preview_sha256": "c0a0dfb1759d5180913fcc317f168c593804f84fac648371dddeae5e131775ac",
+      "preview_size": 116665,
+      "device": {
+        "image_name": "sleep_loop1",
+        "action_file": "sleep_loop1",
+        "sound_file": "sleep_loop1"
+      },
+      "display_names": {
+        "zh-Hans": "睡觉-中间-正常",
+        "en": "Sleep Loop 1",
+        "ja": "睡眠（通常）"
+      }
+    },
+    {
+      "id": "sleep_loop2",
+      "display_name": "睡觉-中间-鼻涕泡",
+      "order": 56,
+      "preview": "gif/sleep_loop2.gif",
+      "preview_sha256": "8ce9c598817a825c3a55143beb18e226cb63d39a31d836ba4f2c05e27c293c38",
+      "preview_size": 197181,
+      "device": {
+        "image_name": "sleep_loop2",
+        "action_file": "sleep_loop2",
+        "sound_file": "sleep_loop2"
+      },
+      "display_names": {
+        "zh-Hans": "睡觉-中间-鼻涕泡",
+        "en": "Sleep Loop 2",
+        "ja": "睡眠（鼻ちょうちん）"
+      }
+    },
+    {
+      "id": "sleep_end",
+      "display_name": "睡觉-结束",
+      "order": 57,
+      "preview": "gif/sleep_end.gif",
+      "preview_sha256": "665fb43077dcb7e465111ba40c9e4b2e05d2bb3decde4083fb3375f7835d875e",
+      "preview_size": 35534,
+      "device": {
+        "image_name": "sleep_end",
+        "action_file": "sleep_end"
+      },
+      "display_names": {
+        "zh-Hans": "睡觉-结束",
+        "en": "Sleep End",
+        "ja": "睡眠（終了）"
+      }
+    },
+    {
+      "id": "coding_start",
+      "display_name": "代码-开始",
+      "order": 58,
+      "preview": "gif/coding_start.gif",
+      "preview_sha256": "5cce6706b28546c3509a8c3c494d0060847c4d3c44967e8cff24993093aeeb4a",
+      "preview_size": 99573,
+      "device": {
+        "image_name": "coding_start",
+        "action_file": "coding_start",
+        "sound_file": "coding_start"
+      },
+      "display_names": {
+        "zh-Hans": "代码-开始",
+        "en": "Coding Start",
+        "ja": "コーディング（開始）"
+      }
+    },
+    {
+      "id": "coding_loop_work",
+      "display_name": "代码-中间-敲代码",
+      "order": 59,
+      "preview": "gif/coding_loop_work.gif",
+      "preview_sha256": "9e50192bb5f1018b9b4126cdd06b71bdd7fe71d2bba61911588c68ab589e5f9c",
+      "preview_size": 542054,
+      "device": {
+        "image_name": "coding_loop_work",
+        "action_file": "coding_loop_work",
+        "sound_file": "coding_loop_work"
+      },
+      "display_names": {
+        "zh-Hans": "代码-中间-敲代码",
+        "en": "Coding Loop Work",
+        "ja": "コーディング（タイピング）"
+      }
+    },
+    {
+      "id": "coding_loop_check",
+      "display_name": "代码-中间-查资料",
+      "order": 60,
+      "preview": "gif/coding_loop_check.gif",
+      "preview_sha256": "2631c65dec50783abf4fbd6953bc85af572ee847c4ea50a60c8c8a254a698774",
+      "preview_size": 601793,
+      "device": {
+        "image_name": "coding_loop_check",
+        "action_file": "coding_loop_check",
+        "sound_file": "coding_loop_check"
+      },
+      "display_names": {
+        "zh-Hans": "代码-中间-查资料",
+        "en": "Coding Loop Check",
+        "ja": "コーディング（調べもの）"
+      }
+    },
+    {
+      "id": "coding_loop_think",
+      "display_name": "代码-中间-思考",
+      "order": 61,
+      "preview": "gif/coding_loop_think.gif",
+      "preview_sha256": "6f83b04324989a6fd0bb1930b6d2e3f65313d1a13d013df953eb63f8962b6579",
+      "preview_size": 119657,
+      "device": {
+        "image_name": "coding_loop_think",
+        "action_file": "coding_loop_think"
+      },
+      "display_names": {
+        "zh-Hans": "代码-中间-思考",
+        "en": "Coding Loop Think",
+        "ja": "コーディング（考え中）"
+      }
+    },
+    {
+      "id": "coding_end",
+      "display_name": "代码-结束",
+      "order": 62,
+      "preview": "gif/coding_end.gif",
+      "preview_sha256": "6d0675bb6054dc2338a9e298dc81d7b46865ef393efd0c9c63e0f5d4c7672db0",
+      "preview_size": 99073,
+      "device": {
+        "image_name": "coding_end",
+        "action_file": "coding_end",
+        "sound_file": "coding_end"
+      },
+      "display_names": {
+        "zh-Hans": "代码-结束",
+        "en": "Coding End",
+        "ja": "コーディング（終了）"
+      }
+    },
+    {
+      "id": "fishing_start",
+      "display_name": "钓鱼-开始",
+      "order": 63,
+      "preview": "gif/fishing_start.gif",
+      "preview_sha256": "b1f2c2ec05b283429de335267fe5a1ca280a1870d77870e15f912e5e99abe84f",
+      "preview_size": 183129,
+      "device": {
+        "image_name": "fishing_start",
+        "action_file": "fishing_start",
+        "sound_file": "fishing_start"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-开始",
+        "en": "Fishing Start",
+        "ja": "釣り（開始）"
+      }
+    },
+    {
+      "id": "fishing_loop1",
+      "display_name": "钓鱼-中间1",
+      "order": 64,
+      "preview": "gif/fishing_loop1.gif",
+      "preview_sha256": "3f393e01ce6c35359e42929764f9c9e6f1ba9e3c26f99085fd8e4c4043e703e4",
+      "preview_size": 137626,
+      "device": {
+        "image_name": "fishing_loop1",
+        "action_file": "fishing_loop1",
+        "sound_file": "fishing_loop1"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间1",
+        "en": "Fishing Loop 1",
+        "ja": "釣り1"
+      }
+    },
+    {
+      "id": "fishing_loop2",
+      "display_name": "钓鱼-中间2",
+      "order": 65,
+      "preview": "gif/fishing_loop2.gif",
+      "preview_sha256": "a8fef870ec6333a30d93ddbb3567138f41386d5f6b2c67d309199fadb4431824",
+      "preview_size": 225227,
+      "device": {
+        "image_name": "fishing_loop2",
+        "action_file": "fishing_loop2",
+        "sound_file": "fishing_loop2"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间2",
+        "en": "Fishing Loop 2",
+        "ja": "釣り2"
+      }
+    },
+    {
+      "id": "fishing_loop3",
+      "display_name": "钓鱼-中间3",
+      "order": 66,
+      "preview": "gif/fishing_loop3.gif",
+      "preview_sha256": "a6fec801aa7a99291c8213d249b4f4067ff3476a91bc104d9798dd34b3f42afe",
+      "preview_size": 156031,
+      "device": {
+        "image_name": "fishing_loop3",
+        "action_file": "fishing_loop3",
+        "sound_file": "fishing_loop3"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间3",
+        "en": "Fishing Loop 3",
+        "ja": "釣り3"
+      }
+    },
+    {
+      "id": "fishing_loop4",
+      "display_name": "钓鱼-中间4",
+      "order": 67,
+      "preview": "gif/fishing_loop4.gif",
+      "preview_sha256": "a858db23f57458411c3fb940d31b4bf10dd8b41180dac6724e9dafcc1ff7dede",
+      "preview_size": 109512,
+      "device": {
+        "image_name": "fishing_loop4",
+        "action_file": "fishing_loop4",
+        "sound_file": "fishing_loop4"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间4",
+        "en": "Fishing Loop 4",
+        "ja": "釣り4"
+      }
+    },
+    {
+      "id": "fishing_loop_bluefish",
+      "display_name": "钓鱼-中间-蓝鱼",
+      "order": 68,
+      "preview": "gif/fishing_loop_bluefish.gif",
+      "preview_sha256": "a76a2bd6a11e095f67e9d0c1b8fd2c83fbd00cb4b287e849fbc85367b5e0433c",
+      "preview_size": 269740,
+      "device": {
+        "image_name": "fishing_loop_bluefish",
+        "action_file": "fishing_loop_bluefish",
+        "sound_file": "fishing_loop_bluefish"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-蓝鱼",
+        "en": "Fishing Loop Bluefish",
+        "ja": "釣り（青い魚）"
+      }
+    },
+    {
+      "id": "fishing_loop_redfish",
+      "display_name": "钓鱼-中间-红鱼",
+      "order": 69,
+      "preview": "gif/fishing_loop_redfish.gif",
+      "preview_sha256": "2418428478926014bbfdcca4626c09cb7f8f71426a98b09adb0ab26a88899e1e",
+      "preview_size": 257553,
+      "device": {
+        "image_name": "fishing_loop_redfish",
+        "action_file": "fishing_loop_redfish",
+        "sound_file": "fishing_loop_redfish"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-红鱼",
+        "en": "Fishing Loop Redfish",
+        "ja": "釣り（赤い魚）"
+      }
+    },
+    {
+      "id": "fishing_loop_shoe",
+      "display_name": "钓鱼-中间-鞋子",
+      "order": 70,
+      "preview": "gif/fishing_loop_shoe.gif",
+      "preview_sha256": "3e42b2ab1f6ec615282d00938f827aed40400eb10e651602b43756a2032b69c5",
+      "preview_size": 239290,
+      "device": {
+        "image_name": "fishing_loop_shoe",
+        "action_file": "fishing_loop_shoe",
+        "sound_file": "fishing_loop_shoe"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-鞋子",
+        "en": "Fishing Loop Shoe",
+        "ja": "釣り（長靴）"
+      }
+    },
+    {
+      "id": "fishing_loop_shark",
+      "display_name": "钓鱼-中间-鲨鱼",
+      "order": 71,
+      "preview": "gif/fishing_loop_shark.gif",
+      "preview_sha256": "19d1142fb7f60299244c35b37f5688ea37a9dd92c8ecdf77ddeda798af2045d8",
+      "preview_size": 233997,
+      "device": {
+        "image_name": "fishing_loop_shark",
+        "action_file": "fishing_loop_shark",
+        "sound_file": "fishing_loop_shark"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-中间-鲨鱼",
+        "en": "Fishing Loop Shark",
+        "ja": "釣り（サメ）"
+      }
+    },
+    {
+      "id": "fishing_end",
+      "display_name": "钓鱼-结束",
+      "order": 72,
+      "preview": "gif/fishing_end.gif",
+      "preview_sha256": "2ad6f1b41e70b64386e0936597aa1cb22e5d1fe3af7256407b05694d2991ec1e",
+      "preview_size": 117290,
+      "device": {
+        "image_name": "fishing_end",
+        "action_file": "fishing_end",
+        "sound_file": "fishing_end"
+      },
+      "display_names": {
+        "zh-Hans": "钓鱼-结束",
+        "en": "Fishing End",
+        "ja": "釣り（終了）"
+      }
+    },
+    {
+      "id": "headset_start",
+      "display_name": "戴耳机-开始",
+      "order": 73,
+      "preview": "gif/headset_start.gif",
+      "preview_sha256": "e6152a91a14f38b4180154a95e28987204d1e0591a511b4a6d08e39ca3117550",
+      "preview_size": 92998,
+      "device": {
+        "image_name": "headset_start",
+        "action_file": "headset_start"
+      },
+      "display_names": {
+        "zh-Hans": "戴耳机-开始",
+        "en": "Headset Start",
+        "ja": "ヘッドホン（開始）"
+      }
+    },
+    {
+      "id": "headset_loop_happy",
+      "display_name": "戴耳机-中间-开心",
+      "order": 74,
+      "preview": "gif/headset_loop_happy.gif",
+      "preview_sha256": "ef8ca34dc252ffd47fc209bd67fd6b555fe0f390745029cb55178fe8e6b05a59",
+      "preview_size": 253336,
+      "device": {
+        "image_name": "headset_loop_happy",
+        "action_file": "headset_loop_happy"
+      },
+      "display_names": {
+        "zh-Hans": "戴耳机-中间-开心",
+        "en": "Headset Loop Happy",
+        "ja": "ヘッドホン（楽しい）"
+      }
+    },
+    {
+      "id": "headset_loop_closeeyes",
+      "display_name": "戴耳机-中间-闭眼",
+      "order": 75,
+      "preview": "gif/headset_loop_closeeyes.gif",
+      "preview_sha256": "24414044a85829cecb33a73f24f4839964d330cff7d44c9ca13e8cc5022cf99f",
+      "preview_size": 347291,
+      "device": {
+        "image_name": "headset_loop_closeeyes",
+        "action_file": "headset_loop_closeeyes"
+      },
+      "display_names": {
+        "zh-Hans": "戴耳机-中间-闭眼",
+        "en": "Headset Loop Closeeyes",
+        "ja": "ヘッドホン（目を閉じる）"
+      }
+    },
+    {
+      "id": "headset_loop_openmouth",
+      "display_name": "戴耳机-中间-唱歌",
+      "order": 76,
+      "preview": "gif/headset_loop_openmouth.gif",
+      "preview_sha256": "b57ade1fbfe6ae170488108b71f438d246f64d98bfddbd110c32920eb51f4ca1",
+      "preview_size": 264628,
+      "device": {
+        "image_name": "headset_loop_openmouth",
+        "action_file": "headset_loop_openmouth"
+      },
+      "display_names": {
+        "zh-Hans": "戴耳机-中间-唱歌",
+        "en": "Headset Loop Openmouth",
+        "ja": "ヘッドホン（歌う）"
       }
     }
   ]

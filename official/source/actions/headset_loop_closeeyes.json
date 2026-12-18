@@ -1,0 +1,127 @@
+{
+  "scene_name": "headset_loop_closeeyes",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 270,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "headset_loop_closeeyes_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 270,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "headset_loop_closeeyes_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 13,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 29,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 44,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 59,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 74,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 89,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 104,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 119,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 134,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 149,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 164,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 179,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 194,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 209,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 224,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 239,
+          "active_axis": "x",
+          "rotation_angle": 114
+        },
+        {
+          "frame_number": 255,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 270,
+          "active_axis": "x",
+          "rotation_angle": 120
+        }
+      ]
+    }
+  ]
+}

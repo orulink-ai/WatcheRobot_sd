@@ -1,0 +1,72 @@
+{
+  "scene_name": "swimming_start",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 230,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "swimming_start_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 230,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "swimming_start_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 13,
+          "active_axis": "x",
+          "rotation_angle": 125
+        },
+        {
+          "frame_number": 27,
+          "active_axis": "x",
+          "rotation_angle": 125
+        },
+        {
+          "frame_number": 40,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 130,
+          "active_axis": "x",
+          "rotation_angle": 120
+        },
+        {
+          "frame_number": 155,
+          "active_axis": "x",
+          "rotation_angle": 110
+        },
+        {
+          "frame_number": 205,
+          "active_axis": "x",
+          "rotation_angle": 110
+        },
+        {
+          "frame_number": 230,
+          "active_axis": "x",
+          "rotation_angle": 120
+        }
+      ]
+    }
+  ]
+}

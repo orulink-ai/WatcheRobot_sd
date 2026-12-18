@@ -1,0 +1,72 @@
+{
+  "scene_name": "fishing_loop_shoe",
+  "fps": 50,
+  "frame_start": 0,
+  "frame_end": 270,
+  "animated_objects": [
+    {
+      "object_name": "body_x",
+      "object_type": "MESH",
+      "action_name": "fishing_loop_shoe_body_x",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 162,
+          "active_axis": "z",
+          "rotation_angle": 90
+        },
+        {
+          "frame_number": 190,
+          "active_axis": "z",
+          "rotation_angle": 102
+        },
+        {
+          "frame_number": 246,
+          "active_axis": "z",
+          "rotation_angle": 102
+        },
+        {
+          "frame_number": 270,
+          "active_axis": "z",
+          "rotation_angle": 90
+        }
+      ]
+    },
+    {
+      "object_name": "head_y",
+      "object_type": "EMPTY",
+      "action_name": "fishing_loop_shoe_head_y",
+      "keyframe_data": [
+        {
+          "frame_number": 0,
+          "active_axis": "x",
+          "rotation_angle": 111
+        },
+        {
+          "frame_number": 82,
+          "active_axis": "x",
+          "rotation_angle": 111
+        },
+        {
+          "frame_number": 102,
+          "active_axis": "x",
+          "rotation_angle": 119
+        },
+        {
+          "frame_number": 246,
+          "active_axis": "x",
+          "rotation_angle": 119
+        },
+        {
+          "frame_number": 270,
+          "active_axis": "x",
+          "rotation_angle": 111
+        }
+      ]
+    }
+  ]
+}

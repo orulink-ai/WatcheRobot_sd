@@ -57,6 +57,8 @@ FRAME_FLAG_EFC_SWAPPED = 0x0004
 FRAME_FLAG_EFC_MASK = FRAME_FLAG_EFC | FRAME_FLAG_EFC_SWAPPED
 EFC_FLAG_PREDICTOR = 0x08
 EFC_MAX_SEGMENT_BYTES = 2 * 1024 * 1024
+EFC_DEFAULT_DEADBAND: tuple[int, int, int] = (1, 2, 1)
+EFC_MAX_FOLDED_FRAME_DELAY_MS = 60000
 ANIMATION_FORMAT = "animpack-v3"
 DEVICE_CATALOG_MAX_BYTES = 128 * 1024
 DEVICE_PATH_MAX_BYTES = 192
@@ -203,10 +205,78 @@ def read_gif(path: Path, policy: dict[str, Any]) -> list[tuple[Image.Image, int]
     return frames
 
 
+def apply_temporal_deadband_rgb565(
+    native_frames: Any,
+    thresholds: tuple[int, int, int] = EFC_DEFAULT_DEADBAND,
+) -> Any:
+    """Suppress per-pixel temporal shimmer within (dR, dG, dB) RGB565 units.
+
+    Compares each incoming frame against the running held frame so errors never
+    accumulate beyond `thresholds` across long clips.
+    """
+    import numpy as np
+
+    thr_r, thr_g, thr_b = thresholds
+    if thr_r < 0 or thr_g < 0 or thr_b < 0:
+        raise ResourceError(f"Deadband thresholds must be non-negative: {thresholds}")
+    if (thr_r == 0 and thr_g == 0 and thr_b == 0) or native_frames.shape[0] <= 1:
+        return native_frames.copy()
+
+    out = native_frames.copy()
+    prev = out[0]
+    pr = ((prev >> 11) & 0x1F).astype(np.int16)
+    pg = ((prev >> 5) & 0x3F).astype(np.int16)
+    pb = (prev & 0x1F).astype(np.int16)
+    for idx in range(1, int(native_frames.shape[0])):
+        cur = native_frames[idx]
+        cr = ((cur >> 11) & 0x1F).astype(np.int16)
+        cg = ((cur >> 5) & 0x3F).astype(np.int16)
+        cb = (cur & 0x1F).astype(np.int16)
+        keep_prev = (
+            (np.abs(cr - pr) <= thr_r)
+            & (np.abs(cg - pg) <= thr_g)
+            & (np.abs(cb - pb) <= thr_b)
+        )
+        nxt = np.where(keep_prev, prev, cur)
+        out[idx] = nxt
+        prev = nxt
+        pr = np.where(keep_prev, pr, cr)
+        pg = np.where(keep_prev, pg, cg)
+        pb = np.where(keep_prev, pb, cb)
+    return out
+
+
+def fold_duplicate_frames(
+    frames: Any,
+    delays_ms: list[int],
+    max_delay_ms: int = EFC_MAX_FOLDED_FRAME_DELAY_MS,
+) -> tuple[Any, list[int]]:
+    """Collapse consecutive byte-identical frames by extending frame delay."""
+    import numpy as np
+
+    if len(delays_ms) != int(frames.shape[0]):
+        raise ResourceError("Frame count and delay list length mismatch")
+    if frames.shape[0] <= 1:
+        return frames, [int(d) for d in delays_ms]
+
+    keep_indices = [0]
+    out_delays = [int(delays_ms[0])]
+    for idx in range(1, int(frames.shape[0])):
+        step_delay = int(delays_ms[idx])
+        if np.array_equal(frames[idx], frames[keep_indices[-1]]) and out_delays[-1] + step_delay <= max_delay_ms:
+            out_delays[-1] += step_delay
+        else:
+            keep_indices.append(idx)
+            out_delays.append(step_delay)
+    return np.ascontiguousarray(frames[keep_indices]), out_delays
+
+
 def write_animpack_efc(
     target: Path,
     frames: list[tuple[Image.Image, int]],
     fps: int,
+    deadband: tuple[int, int, int] = (0, 0, 0),
+    fold_duplicates: bool = False,
 ) -> dict[str, Any]:
     """Encode RGB565 frames into segmented single-stream EFC (animpack-v3).
 
@@ -214,7 +284,8 @@ def write_animpack_efc(
       - Exact big-endian (LV_COLOR_16_SWAP=1) pixel layout matching firmware LCD.
       - Single-stream legacy EFC only ((blob[5] & 0x08) == 0) to bound ESP32-S3 PSRAM.
       - Adaptive 2-slot prefetch budget segmentation with loop wrap-around protection.
-      - Per-segment byte cap (<= EFC_MAX_SEGMENT_BYTES) and 100% pixel-exact roundtrip check.
+      - Per-segment byte cap (<= EFC_MAX_SEGMENT_BYTES) and 100% pixel-exact roundtrip check
+        against the conditioned frame stream.
     """
     import numpy as np
     import efc_codec
@@ -227,11 +298,21 @@ def write_animpack_efc(
     width, height = frames[0][0].size
     delays_ms = [max(20, int(delay)) for _, delay in frames]
     raw_frames = [rgba_to_rgb565(frame) for frame, _ in frames]
-    # rgba_to_rgb565 emits big-endian RGB565 bytes; viewing as <u2 yields the exact
-    # byte-swapped u16 words expected by ANIM_FRAME_FLAG_EFC_SWAPPED on ESP32-S3.
-    swapped = np.empty((len(raw_frames), height, width), dtype="<u2")
+    orig_frame_count = len(raw_frames)
+
+    # Condition in native little-endian RGB565 so channel thresholds and
+    # duplicate detection operate on true R/G/B values, then byteswap once
+    # to big-endian words expected by ANIM_FRAME_FLAG_EFC_SWAPPED on ESP32-S3.
+    native = np.empty((orig_frame_count, height, width), dtype="<u2")
     for idx, raw in enumerate(raw_frames):
-        swapped[idx] = np.frombuffer(raw, dtype="<u2").reshape((height, width))
+        native[idx] = np.frombuffer(raw, dtype="<u2").reshape((height, width)).byteswap()
+
+    if any(deadband):
+        native = apply_temporal_deadband_rgb565(native, deadband)
+    if fold_duplicates:
+        native, delays_ms = fold_duplicate_frames(native, delays_ms)
+
+    swapped = np.ascontiguousarray(native.byteswap(), dtype="<u2")
 
     def encode_span(start: int, count: int) -> bytes:
         blob = efc_codec.encode_frames(
@@ -287,8 +368,10 @@ def write_animpack_efc(
     return {
         "width": width,
         "height": height,
-        "frames": len(frames),
-        "raw_bytes": len(raw_frames) * width * height * 2,
+        "frames": int(swapped.shape[0]),
+        "source_frames": orig_frame_count,
+        "folded_frames": orig_frame_count - int(swapped.shape[0]),
+        "raw_bytes": orig_frame_count * width * height * 2,
         "encoded_bytes": len(v3_bytes),
         "segments": seg_res.segment_count,
         "first_segment_bytes": seg_res.first_segment_bytes,
@@ -588,6 +671,8 @@ def build_resources(
     bundle: Path,
     mobile: Path,
     version: str,
+    deadband: tuple[int, int, int] = EFC_DEFAULT_DEADBAND,
+    fold_duplicates: bool = True,
 ) -> dict[str, Any]:
     policy = load_policy()
     if not re.fullmatch(r"v\d+\.\d+\.\d+", version):
@@ -617,7 +702,13 @@ def build_resources(
             raise ResourceError(f"Source GIF is missing for {resource_id}")
         frames = read_gif(gif_path, policy)
         animation_temp = staging / f"{resource_id}.animpack"
-        stats = write_animpack_efc(animation_temp, frames, fps)
+        stats = write_animpack_efc(
+            animation_temp,
+            frames,
+            fps,
+            deadband=deadband,
+            fold_duplicates=fold_duplicates,
+        )
         raw_anim_bytes += int(stats["raw_bytes"])
         encoded_anim_bytes += int(stats["encoded_bytes"])
         total_segments += int(stats["segments"])
@@ -1312,6 +1403,16 @@ def parser() -> argparse.ArgumentParser:
     build.add_argument("--bundle-root", type=Path, default=DEFAULT_BUNDLE)
     build.add_argument("--mobile-root", type=Path, default=DEFAULT_MOBILE)
     build.add_argument("--version", required=True)
+    build.add_argument(
+        "--deadband",
+        default="1,2,1",
+        help="Temporal RGB565 deadband thresholds as dR,dG,dB (0,0,0 for strictly lossless).",
+    )
+    build.add_argument(
+        "--no-fold-duplicates",
+        action="store_true",
+        help="Disable collapsing consecutive identical frames into extended delay_ms.",
+    )
 
     validate = subcommands.add_parser("validate")
     validate.add_argument("--source-root", type=Path, default=DEFAULT_SOURCE)
@@ -1343,12 +1444,17 @@ def main() -> int:
     args = parser().parse_args()
     try:
         if args.command == "build":
+            parts = [int(item.strip()) for item in str(args.deadband).split(",")]
+            if len(parts) != 3 or any(val < 0 for val in parts):
+                raise ResourceError(f"Invalid --deadband value '{args.deadband}'; expected dR,dG,dB")
             result = build_resources(
                 args.source_root.resolve(),
                 args.pcm_root.resolve(),
                 args.bundle_root.resolve(),
                 args.mobile_root.resolve(),
                 args.version,
+                deadband=(parts[0], parts[1], parts[2]),
+                fold_duplicates=not args.no_fold_duplicates,
             )
             raw_mb = result["raw_anim_bytes"] / (1024 * 1024)
             enc_mb = result["encoded_anim_bytes"] / (1024 * 1024)

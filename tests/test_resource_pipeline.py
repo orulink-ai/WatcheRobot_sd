@@ -397,6 +397,43 @@ class ResourcePipelineTests(unittest.TestCase):
             with self.assertRaisesRegex(PIPELINE.ResourceError, "Unsupported predictor-plane EFC stream"):
                 PIPELINE.decode_animpack(bad_pack)
 
+    def test_animpack_deadband_and_duplicate_folding_preserve_duration_and_bound_error(self) -> None:
+        import numpy as np
+
+        base = np.full((16, 16, 3), 100, dtype=np.uint8)
+        # +/- 1 LSB RGB565 shimmer on R/B (<= 8 in 8-bit space) collapses with (1, 2, 1)
+        shimmer = base.copy()
+        shimmer[:, :, 0] = 108  # +1 step in 5-bit R (100>>3=12, 108>>3=13)
+        changed = base.copy()
+        changed[:, :, 0] = 160  # large real motion must be preserved
+
+        frames = [
+            (Image.fromarray(base, mode="RGB").convert("RGBA"), 100),
+            (Image.fromarray(shimmer, mode="RGB").convert("RGBA"), 100),
+            (Image.fromarray(shimmer, mode="RGB").convert("RGBA"), 120),
+            (Image.fromarray(changed, mode="RGB").convert("RGBA"), 80),
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            pack_lossless = Path(temporary) / "lossless.animpack"
+            pack_p0 = Path(temporary) / "p0.animpack"
+            stats_ll = PIPELINE.write_animpack_efc(pack_lossless, frames, fps=10)
+            stats_p0 = PIPELINE.write_animpack_efc(
+                pack_p0,
+                frames,
+                fps=10,
+                deadband=(1, 2, 1),
+                fold_duplicates=True,
+            )
+            self.assertEqual(4, stats_ll["frames"])
+            self.assertEqual(2, stats_p0["frames"])
+            self.assertEqual(2, stats_p0["folded_frames"])
+            self.assertLessEqual(stats_p0["encoded_bytes"], stats_ll["encoded_bytes"])
+            header, decoded = PIPELINE.decode_animpack(pack_p0)
+            self.assertEqual(3, header["version"])
+            self.assertEqual(2, len(decoded))
+            self.assertEqual(PIPELINE.rgba_to_rgb565(frames[0][0]), decoded[0])
+            self.assertEqual(PIPELINE.rgba_to_rgb565(frames[3][0]), decoded[1])
+
     def test_animpack_v3_splits_high_entropy_gif_within_esp32_segment_cap(self) -> None:
         import numpy as np
 

@@ -271,6 +271,77 @@ def fold_duplicate_frames(
     return np.ascontiguousarray(frames[keep_indices]), out_delays
 
 
+def parse_deadband(raw: str) -> tuple[int, int, int]:
+    """Parse CLI deadband string 'dR,dG,dB' into non-negative RGB565 thresholds."""
+    tokens = [item.strip() for item in str(raw).split(",")]
+    if len(tokens) != 3 or not all(tokens):
+        raise ResourceError(f"Invalid --deadband value '{raw}'; expected dR,dG,dB")
+    try:
+        values = tuple(int(tok) for tok in tokens)
+    except ValueError as exc:
+        raise ResourceError(f"Invalid --deadband value '{raw}'; expected integers dR,dG,dB") from exc
+    if any(val < 0 for val in values):
+        raise ResourceError(f"Invalid --deadband value '{raw}'; thresholds must be non-negative")
+    return (values[0], values[1], values[2])
+
+
+def condition_animation_frames(
+    frames: list[tuple[Image.Image, int]],
+    deadband: tuple[int, int, int] = (0, 0, 0),
+    fold_duplicates: bool = False,
+) -> tuple[Any, list[int], int]:
+    """Convert RGBA frames to conditioned native little-endian RGB565 + delays."""
+    import numpy as np
+
+    if len(deadband) != 3 or any(
+        isinstance(val, bool) or not isinstance(val, int) or val < 0 for val in deadband
+    ):
+        raise ResourceError(f"Invalid deadband thresholds: {deadband!r}")
+    width, height = frames[0][0].size
+    delays_ms = [max(20, int(delay)) for _, delay in frames]
+    raw_frames = [rgba_to_rgb565(frame) for frame, _ in frames]
+    orig_frame_count = len(raw_frames)
+
+    # Condition in native little-endian RGB565 so channel thresholds and
+    # duplicate detection operate on true R/G/B values, then byteswap once
+    # to big-endian words expected by ANIM_FRAME_FLAG_EFC_SWAPPED on ESP32-S3.
+    native = np.empty((orig_frame_count, height, width), dtype="<u2")
+    for idx, raw in enumerate(raw_frames):
+        native[idx] = np.frombuffer(raw, dtype="<u2").reshape((height, width)).byteswap()
+
+    if any(deadband):
+        native = apply_temporal_deadband_rgb565(native, deadband)
+    if fold_duplicates:
+        native, delays_ms = fold_duplicate_frames(native, delays_ms)
+    return native, delays_ms, orig_frame_count
+
+
+def extract_manifest_conditioning(manifest: dict[str, Any]) -> tuple[tuple[int, int, int], bool]:
+    """Read optional animation conditioning metadata from resource_manifest.json.
+
+    Legacy manifests without `compatibility.animation.conditioning` default to
+    strictly lossless ((0, 0, 0), False).
+    """
+    compat = manifest.get("compatibility")
+    animation = compat.get("animation") if isinstance(compat, dict) else None
+    conditioning = animation.get("conditioning") if isinstance(animation, dict) else None
+    if conditioning is None:
+        return (0, 0, 0), False
+    if not isinstance(conditioning, dict):
+        raise ResourceError("resource_manifest.json compatibility.animation.conditioning must be an object")
+    raw_deadband = conditioning.get("deadband")
+    if (
+        not isinstance(raw_deadband, list)
+        or len(raw_deadband) != 3
+        or any(isinstance(val, bool) or not isinstance(val, int) or val < 0 for val in raw_deadband)
+    ):
+        raise ResourceError("resource_manifest.json conditioning.deadband must be 3 non-negative integers")
+    fold = conditioning.get("fold_duplicates")
+    if not isinstance(fold, bool):
+        raise ResourceError("resource_manifest.json conditioning.fold_duplicates must be a boolean")
+    return (raw_deadband[0], raw_deadband[1], raw_deadband[2]), fold
+
+
 def write_animpack_efc(
     target: Path,
     frames: list[tuple[Image.Image, int]],
@@ -296,22 +367,11 @@ def write_animpack_efc(
     )
 
     width, height = frames[0][0].size
-    delays_ms = [max(20, int(delay)) for _, delay in frames]
-    raw_frames = [rgba_to_rgb565(frame) for frame, _ in frames]
-    orig_frame_count = len(raw_frames)
-
-    # Condition in native little-endian RGB565 so channel thresholds and
-    # duplicate detection operate on true R/G/B values, then byteswap once
-    # to big-endian words expected by ANIM_FRAME_FLAG_EFC_SWAPPED on ESP32-S3.
-    native = np.empty((orig_frame_count, height, width), dtype="<u2")
-    for idx, raw in enumerate(raw_frames):
-        native[idx] = np.frombuffer(raw, dtype="<u2").reshape((height, width)).byteswap()
-
-    if any(deadband):
-        native = apply_temporal_deadband_rgb565(native, deadband)
-    if fold_duplicates:
-        native, delays_ms = fold_duplicate_frames(native, delays_ms)
-
+    native, delays_ms, orig_frame_count = condition_animation_frames(
+        frames,
+        deadband=deadband,
+        fold_duplicates=fold_duplicates,
+    )
     swapped = np.ascontiguousarray(native.byteswap(), dtype="<u2")
 
     def encode_span(start: int, count: int) -> bytes:
@@ -380,7 +440,7 @@ def write_animpack_efc(
     }
 
 
-def decode_animpack(path: Path) -> tuple[dict[str, int], list[bytes]]:
+def decode_animpack_with_delays(path: Path) -> tuple[dict[str, int], list[bytes], list[int]]:
     data = path.read_bytes()
     header_size = struct.calcsize(PACK_HEADER_FMT)
     descriptor_size = struct.calcsize(FRAME_DESC_FMT)
@@ -471,7 +531,12 @@ def decode_animpack(path: Path) -> tuple[dict[str, int], list[bytes]]:
         "loop": loop,
         "delay": delay,
         "version": version,
-    }, frames
+    }, frames, [int(frame_delay) for _off, _sz, frame_delay, _flags in descs]
+
+
+def decode_animpack(path: Path) -> tuple[dict[str, int], list[bytes]]:
+    header, frames, _delays = decode_animpack_with_delays(path)
+    return header, frames
 
 
 def device_asset_path(asset: dict[str, Any]) -> str:
@@ -800,8 +865,22 @@ def build_resources(
     write_json(mobile / "mobile_catalog.json", mobile_catalog)
 
     shutil.rmtree(staging)
-    manifest = write_resource_manifest(bundle, version, policy, catalog, snapshot["imported_at"])
-    validation = validate_resources(source, bundle, mobile)
+    manifest = write_resource_manifest(
+        bundle,
+        version,
+        policy,
+        catalog,
+        snapshot["imported_at"],
+        deadband=deadband,
+        fold_duplicates=fold_duplicates,
+    )
+    validation = validate_resources(
+        source,
+        bundle,
+        mobile,
+        deadband=deadband,
+        fold_duplicates=fold_duplicates,
+    )
     return {
         "version": version,
         "animation_format": ANIMATION_FORMAT,
@@ -873,6 +952,8 @@ def write_resource_manifest(
     policy: dict[str, Any],
     catalog: list[dict[str, Any]],
     timestamp: str,
+    deadband: tuple[int, int, int] = (0, 0, 0),
+    fold_duplicates: bool = False,
 ) -> dict[str, Any]:
     files = bundle_files(bundle, include_manifest=False)
     entries = [
@@ -898,6 +979,10 @@ def write_resource_manifest(
                 "height": policy["display"]["height"],
                 "pixel_format": policy["display"]["pixel_format"],
                 "byte_order": policy["display"]["byte_order"],
+                "conditioning": {
+                    "deadband": [int(val) for val in deadband],
+                    "fold_duplicates": bool(fold_duplicates),
+                },
             },
             "audio": policy["audio"],
             "action": {"format": "firmware-action-json-v1"},
@@ -932,6 +1017,8 @@ def validate_resources(
     source: Path,
     bundle: Path,
     mobile: Path | None = None,
+    deadband: tuple[int, int, int] | None = None,
+    fold_duplicates: bool | None = None,
 ) -> dict[str, int]:
     policy = load_policy()
     snapshot = source_snapshot(source)
@@ -946,6 +1033,10 @@ def validate_resources(
     if catalog["version"] != manifest["bundle_version"]:
         raise ResourceError("catalog.json version does not match resource_manifest.json")
 
+    manifest_deadband, manifest_fold = extract_manifest_conditioning(manifest)
+    eff_deadband = manifest_deadband if deadband is None else deadband
+    eff_fold = manifest_fold if fold_duplicates is None else fold_duplicates
+
     source_by_id = {record["resource_id"]: record for record in snapshot["records"]}
     catalog_by_id = {entry["id"]: entry for entry in catalog["expressions"]}
     if set(source_by_id) != set(catalog_by_id):
@@ -956,15 +1047,23 @@ def validate_resources(
         if entry["source_record_id"] != source_by_id[resource_id]["source_record_id"]:
             raise ResourceError(f"Record association mismatch for {resource_id}")
         source_frames = read_gif(source / "gif" / f"{resource_id}.gif", policy)
+        expected_native, expected_delays, _orig_count = condition_animation_frames(
+            source_frames,
+            deadband=eff_deadband,
+            fold_duplicates=eff_fold,
+        )
+        expected_duration_ms = sum(max(20, int(delay)) for _, delay in source_frames)
         animation = entry["assets"]["animation"]
         animation_path = bundle / animation["path"]
         if animation_path.stat().st_size != animation["size"]:
             raise ResourceError(f"Animation size mismatch for {resource_id}")
-        _header, frames = decode_animpack(animation_path)
-        if len(frames) != len(source_frames):
+        _header, frames, actual_delays = decode_animpack_with_delays(animation_path)
+        if len(frames) != int(expected_native.shape[0]):
             raise ResourceError(f"Frame count mismatch for {resource_id}")
-        for index, ((image, _), actual) in enumerate(zip(source_frames, frames)):
-            if actual != rgba_to_rgb565(image):
+        if actual_delays != expected_delays or sum(actual_delays) != expected_duration_ms:
+            raise ResourceError(f"Frame duration/delay mismatch for {resource_id}")
+        for index, actual in enumerate(frames):
+            if actual != expected_native[index].byteswap().tobytes():
                 raise ResourceError(f"RGB565 pixel/byte-order mismatch: {resource_id} frame {index}")
         total_frames += len(frames)
         if "action" in entry["assets"]:
@@ -1444,16 +1543,14 @@ def main() -> int:
     args = parser().parse_args()
     try:
         if args.command == "build":
-            parts = [int(item.strip()) for item in str(args.deadband).split(",")]
-            if len(parts) != 3 or any(val < 0 for val in parts):
-                raise ResourceError(f"Invalid --deadband value '{args.deadband}'; expected dR,dG,dB")
+            deadband = parse_deadband(str(args.deadband))
             result = build_resources(
                 args.source_root.resolve(),
                 args.pcm_root.resolve(),
                 args.bundle_root.resolve(),
                 args.mobile_root.resolve(),
                 args.version,
-                deadband=(parts[0], parts[1], parts[2]),
+                deadband=deadband,
                 fold_duplicates=not args.no_fold_duplicates,
             )
             raw_mb = result["raw_anim_bytes"] / (1024 * 1024)

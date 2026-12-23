@@ -49,7 +49,7 @@ dist/cn/WatcherRobot/sd/           CN 版本资源、latest.json 和 releases.js
 
 ## 硬件格式（单一当前标准）
 
-- 动画：EFC 分段无损压缩 `animpack-v3`（206×206，RGB565 大端字节序，循环回绕自适应分段，单段 `<= 2 MiB`，禁止预测器模式，打包时全量逐像素无损回环校验）。
+- 动画：EFC 分段压缩 `animpack-v3`（206×206，RGB565 大端字节序，循环回绕自适应分段预算 `200/145/280 KiB`，单段 `<= 2 MiB`，禁止预测器模式）。`build` 默认启用 RGB565 `(1,2,1)` 无漂移时域死区去噪与连续重复帧折叠（总时长守恒），并在 `resource_manifest.json` 的 `compatibility.animation.conditioning` 记录参数供 `validate` 对齐回环校验；需严格逐像素无损时可传 `--deadband 0,0,0 --no-fold-duplicates`。
 - 音效：无文件头 `pcm_s16le`，24000 Hz、单声道、16 bit。
 - 动作：`firmware-action-json-v1`，构建时完成舵机安全范围归一化。
 - 固定状态：`boot`、`standby`、`listening`、`thinking`、`speaking`、`processing`、`error`、`upgrade`。

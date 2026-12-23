@@ -323,7 +323,11 @@ class ResourcePipelineTests(unittest.TestCase):
             self.assertEqual("v0.0.4", PIPELINE.next_version(index))
 
         checked_in = SCRIPT.parents[1] / "official" / "releases" / "index.json"
-        self.assertEqual("v0.1.1", PIPELINE.next_version(checked_in))
+        index_data = PIPELINE.read_json(checked_in)
+        major, minor, patch = max(
+            PIPELINE.version_tuple(version) for version in index_data["versions"]
+        )
+        self.assertEqual(f"v{major}.{minor}.{patch + 1}", PIPELINE.next_version(checked_in))
         self.assertFalse((SCRIPT.parents[1] / "official" / "releases" / "v0.0.11.json").exists())
         self.assertFalse((SCRIPT.parents[1] / "official" / "desktop").exists())
 
@@ -396,6 +400,173 @@ class ResourcePipelineTests(unittest.TestCase):
             bad_pack.write_bytes(bytes(raw))
             with self.assertRaisesRegex(PIPELINE.ResourceError, "Unsupported predictor-plane EFC stream"):
                 PIPELINE.decode_animpack(bad_pack)
+
+    def test_animpack_deadband_and_duplicate_folding_preserve_duration_and_bound_error(self) -> None:
+        import numpy as np
+
+        base = np.full((16, 16, 3), 100, dtype=np.uint8)
+        # +/- 1 LSB RGB565 shimmer on R/B (<= 8 in 8-bit space) collapses with (1, 2, 1)
+        shimmer = base.copy()
+        shimmer[:, :, 0] = 108  # +1 step in 5-bit R (100>>3=12, 108>>3=13)
+        changed = base.copy()
+        changed[:, :, 0] = 160  # large real motion must be preserved
+
+        frames = [
+            (Image.fromarray(base, mode="RGB").convert("RGBA"), 100),
+            (Image.fromarray(shimmer, mode="RGB").convert("RGBA"), 100),
+            (Image.fromarray(shimmer, mode="RGB").convert("RGBA"), 120),
+            (Image.fromarray(changed, mode="RGB").convert("RGBA"), 80),
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            pack_lossless = Path(temporary) / "lossless.animpack"
+            pack_p0 = Path(temporary) / "p0.animpack"
+            stats_ll = PIPELINE.write_animpack_efc(pack_lossless, frames, fps=10)
+            stats_p0 = PIPELINE.write_animpack_efc(
+                pack_p0,
+                frames,
+                fps=10,
+                deadband=(1, 2, 1),
+                fold_duplicates=True,
+            )
+            self.assertEqual(4, stats_ll["frames"])
+            self.assertEqual(2, stats_p0["frames"])
+            self.assertEqual(2, stats_p0["folded_frames"])
+            self.assertLessEqual(stats_p0["encoded_bytes"], stats_ll["encoded_bytes"])
+            header, decoded = PIPELINE.decode_animpack(pack_p0)
+            self.assertEqual(3, header["version"])
+            self.assertEqual(2, len(decoded))
+            self.assertEqual(PIPELINE.rgba_to_rgb565(frames[0][0]), decoded[0])
+            self.assertEqual(PIPELINE.rgba_to_rgb565(frames[3][0]), decoded[1])
+
+    def test_build_validate_and_package_with_deadband_and_duplicate_folding(self) -> None:
+        import numpy as np
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = self.create_source(root)
+            base = np.full((206, 206, 3), 100, dtype=np.uint8)
+            shimmer = base.copy()
+            shimmer[:, :, 0] = 108  # +1 step in 5-bit R (collapses under deadband 1,2,1)
+            changed = base.copy()
+            changed[:, :, 0] = 160  # real motion (must be preserved)
+            # Alternate base/shimmer so Pillow keeps all 4 frames intact in the GIF
+            gif_frames = [
+                Image.fromarray(base, mode="RGB"),
+                Image.fromarray(shimmer, mode="RGB"),
+                Image.fromarray(base, mode="RGB"),
+                Image.fromarray(changed, mode="RGB"),
+            ]
+            durations = [100, 120, 80, 100]
+            gif_frames[0].save(
+                source / "gif" / "boot.gif",
+                save_all=True,
+                append_images=gif_frames[1:],
+                duration=durations,
+                loop=0,
+                disposal=2,
+            )
+
+            bundle = root / "bundle"
+            mobile = root / "mobile"
+            # Default build uses deadband=(1,2,1), fold_duplicates=True and self-validates
+            result = PIPELINE.build_resources(source, source / "sound", bundle, mobile, "v0.1.4")
+            self.assertEqual(10, result["frames"])  # 8 other 1-frame GIFs + 2 folded boot frames
+            manifest = PIPELINE.read_json(bundle / "resource_manifest.json")
+            self.assertEqual(
+                {"deadband": [1, 2, 1], "fold_duplicates": True},
+                manifest["compatibility"]["animation"]["conditioning"],
+            )
+
+            # Standalone validate reads conditioning from manifest with zero extra args
+            validated = PIPELINE.validate_resources(source, bundle, mobile)
+            self.assertEqual(10, validated["frames"])
+            _hdr, boot_frames, boot_delays = PIPELINE.decode_animpack_with_delays(
+                bundle / "anim" / "boot.animpack"
+            )
+            self.assertEqual(2, len(boot_frames))
+            self.assertEqual([300, 100], boot_delays)
+            self.assertEqual(sum(durations), sum(boot_delays))
+
+            # Explicit lossless override against a conditioned bundle must fail closed
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.validate_resources(
+                    source, bundle, mobile, deadband=(0, 0, 0), fold_duplicates=False
+                )
+
+            # Malformed conditioning metadata must fail closed
+            manifest_path = bundle / "resource_manifest.json"
+            original_manifest = manifest_path.read_text(encoding="utf-8")
+            for bad_conditioning in (
+                {"deadband": [-1, 0, 0], "fold_duplicates": True},
+                {"deadband": [1, 2], "fold_duplicates": True},
+                {"deadband": [True, 2, 1], "fold_duplicates": True},
+                {"deadband": [1, 2, 1], "fold_duplicates": "yes"},
+            ):
+                bad = json.loads(original_manifest)
+                bad["compatibility"]["animation"]["conditioning"] = bad_conditioning
+                PIPELINE.write_json(manifest_path, bad)
+                with self.assertRaises(PIPELINE.ResourceError):
+                    PIPELINE.validate_resources(source, bundle, mobile)
+
+            # Legacy manifest without conditioning falls back to strict lossless check and rejects conditioned packs
+            legacy = json.loads(original_manifest)
+            legacy["compatibility"]["animation"].pop("conditioning")
+            PIPELINE.write_json(manifest_path, legacy)
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.validate_resources(source, bundle, mobile)
+
+            # Lossless build records (0,0,0)/False and stays compatible with legacy manifests without conditioning
+            bundle_ll = root / "bundle-ll"
+            mobile_ll = root / "mobile-ll"
+            result_ll = PIPELINE.build_resources(
+                source,
+                source / "sound",
+                bundle_ll,
+                mobile_ll,
+                "v0.1.4",
+                deadband=(0, 0, 0),
+                fold_duplicates=False,
+            )
+            self.assertEqual(12, result_ll["frames"])
+            manifest_ll = PIPELINE.read_json(bundle_ll / "resource_manifest.json")
+            self.assertEqual(
+                {"deadband": [0, 0, 0], "fold_duplicates": False},
+                manifest_ll["compatibility"]["animation"]["conditioning"],
+            )
+            manifest_ll["compatibility"]["animation"].pop("conditioning")
+            PIPELINE.write_json(bundle_ll / "resource_manifest.json", manifest_ll)
+            self.assertEqual(12, PIPELINE.validate_resources(source, bundle_ll, mobile_ll)["frames"])
+
+            # Invalid CLI --deadband values must return clean ResourceError exit code 1 without traceback
+            for bad_arg in ("abc,0,0", "1,2", "-1,0,0"):
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPT),
+                        "build",
+                        "--source-root",
+                        str(source),
+                        "--pcm-root",
+                        str(source / "sound"),
+                        "--bundle-root",
+                        str(root / "bundle-bad"),
+                        "--mobile-root",
+                        str(root / "mobile-bad"),
+                        "--version",
+                        "v0.1.4",
+                        f"--deadband={bad_arg}",
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(1, proc.returncode)
+                self.assertIn("Resource pipeline failed:", proc.stderr)
+                self.assertNotIn("Traceback", proc.stderr)
+
+            # Restore valid manifest before packaging check
+            manifest_path.write_text(original_manifest, encoding="utf-8")
+            ota = PIPELINE.package_resources(bundle, mobile, root / "dist", "v0.1.4")
+            self.assertEqual("v0.1.4", ota["version"])
 
     def test_animpack_v3_splits_high_entropy_gif_within_esp32_segment_cap(self) -> None:
         import numpy as np

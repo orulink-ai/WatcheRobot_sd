@@ -40,9 +40,9 @@ FRAME_DESC_SIZE = struct.calcsize(FRAME_DESC_FMT)
 class SegmentBudgetConfig:
     """Hardware-derived physical budget parameters (no per-expression rules)."""
 
-    single_segment_max_bytes: int = 512 * 1024
+    single_segment_max_bytes: int = 200 * 1024
     first_segment_max_bytes: int = 145 * 1024
-    segment_max_bytes: int = 450 * 1024
+    segment_max_bytes: int = 280 * 1024
     min_segment_budget_bytes: int = 32 * 1024
     prefetch_rate_bps: float = 240.0 * 1024.0
     prefetch_depth: int = DEFAULT_PREFETCH_DEPTH

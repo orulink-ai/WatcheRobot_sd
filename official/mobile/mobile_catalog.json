@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "format": "watche-mobile-expression-catalog",
-  "version": "v0.1.3",
+  "version": "v0.1.4",
   "content_hash": "dc39358def07621cee5ba989105baeff9e815224ebd689eb0a372b9f68828ed9",
   "expressions": [
     {

@@ -1293,6 +1293,72 @@ def verify_assets(directory: Path, ota: dict[str, Any]) -> dict[str, Any]:
     return catalog
 
 
+def verify_package(dist: Path, version: str) -> dict[str, Any]:
+    """Check the files that would actually be uploaded, without restaging them."""
+    if version_tuple(version) < (0, 1, 0):
+        raise ResourceError("Dual-region verification requires v0.1.0 or newer")
+    directory = dist / version
+    ota = read_json(directory / "ota-manifest.json")
+    schema_validate(ota, "ota-manifest.schema.json", "ota-manifest.json")
+    if (ota["version"] != version or ota != regional_manifest(ota, "global")
+            or ota["archive"]["name"] != f"watche-sd-resources-{version}.tar.gz"):
+        raise ResourceError("GLOBAL version, asset name or distribution URLs differ")
+    if "device_files" not in ota:
+        raise ResourceError("Missing incremental OTA assets")
+    catalog = verify_assets(directory, ota)
+    manifest = read_json(directory / "files" / "resource_manifest.json")
+    expected = {"resource_manifest.json": ota["device_files"]["manifest"]["sha256"]}
+    for item in manifest["files"]:
+        name = flat_release_asset_name(item["path"])
+        if name in expected:
+            raise ResourceError(f"Duplicate device asset: {name}")
+        expected[name] = item["sha256"]
+    # The signer mirrors the exact detached signature into the flat upload set.
+    # Only compare the copies here. Trust verification belongs to the signer.
+    signature = directory / "files/resource_manifest.json.sig"
+    if signature.is_symlink():
+        raise ResourceError("Unexpected symlink for device manifest signature")
+    if signature.exists():
+        if not signature.is_file() or not signature.stat().st_size or signature.name in expected:
+            raise ResourceError("Invalid device manifest signature file")
+        expected[signature.name] = sha256_file(signature)
+    flat = directory / "github-assets"
+    if flat.is_symlink() or {path.name for path in flat.iterdir()} != set(expected):
+        raise ResourceError("GitHub asset set differs from device manifest")
+    for name, digest in expected.items():
+        path = flat / name
+        if path.is_symlink() or not path.is_file() or sha256_file(path) != digest:
+            raise ResourceError(f"GitHub asset differs from device manifest: {name}")
+    cn_dir = dist / "cn" / "WatcherRobot" / "sd" / version
+    cn = read_json(cn_dir / "ota-manifest.json")
+    if cn != regional_manifest(ota, "cn"):
+        raise ResourceError("CN manifest differs from the GLOBAL release or uses unexpected URLs")
+    # The uploader walks the whole CN tree. Reject extra files and links
+    # before handing it a directory, even if all listed digests are correct.
+    expected_cn = {
+        "ota-manifest.json", ota["archive"]["name"], "catalog.json",
+        "mobile_catalog.json", "files/resource_manifest.json",
+    }
+    expected_cn.update("files/" + item["path"] for item in manifest["files"])
+    expected_cn.update("mobile/" + entry["preview"] for entry in catalog["expressions"])
+    optional = {"ota-manifest.json.sig", "files/resource_manifest.json.sig"}
+    if cn_dir.is_symlink():
+        raise ResourceError("Linked CN release directory")
+    for path in cn_dir.rglob("*"):
+        if path.is_symlink():
+            raise ResourceError("Linked CN release asset")
+        if path.is_dir():
+            continue
+        name = path.relative_to(cn_dir).as_posix()
+        if not path.is_file() or (name not in expected_cn and name not in optional):
+            raise ResourceError("Unexpected CN release asset")
+        expected_cn.discard(name)
+    if expected_cn:
+        raise ResourceError("Missing CN release assets")
+    verify_assets(cn_dir, cn)
+    return ota
+
+
 def stage_cn_release(directory: Path, ota: dict[str, Any], root: Path, index: Path | None) -> None:
     version = ota["version"]
     if version_tuple(version) < (0, 1, 0):
@@ -1467,6 +1533,8 @@ def package_resources(
     else:
         verify_assets(version_dir, ota)
     write_json(version_dir / "ota-manifest.json", ota)
+    if version_tuple(version) >= (0, 1, 0):
+        verify_package(dist, version)
     write_json(dist / "latest.json", ota)
     print(
         "Validated final device archive: "
@@ -1524,6 +1592,10 @@ def parser() -> argparse.ArgumentParser:
     package.add_argument("--dist-root", type=Path, default=DEFAULT_DIST)
     package.add_argument("--version", required=True)
     package.add_argument("--cn-index", type=Path, help="Existing CN releases.json to merge")
+
+    verify = subcommands.add_parser("verify-package", help="Read-only verification of both regional packages")
+    verify.add_argument("--version", required=True)
+    verify.add_argument("--dist-root", type=Path, default=DEFAULT_DIST)
 
     stage = subcommands.add_parser("stage-cn", help="Resume CN staging from verified packaged files")
     stage.add_argument("--version", required=True)
@@ -1584,6 +1656,9 @@ def main() -> int:
                 args.cn_index,
             )
             print(f"Packaged {args.version}: {result['archive']['sha256']}")
+        elif args.command == "verify-package":
+            result = verify_package(args.dist_root.resolve(), args.version)
+            print(f"Verified GLOBAL + CN {args.version}: {result['archive']['sha256']}")
         elif args.command == "stage-cn":
             version_tuple(args.version)
             directory = args.dist_root / args.version

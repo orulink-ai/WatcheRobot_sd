@@ -5,6 +5,7 @@
   "scripts": {
     "resources:build": "node scripts/resource-pipeline.mjs build",
     "resources:validate": "node scripts/resource-pipeline.mjs validate",
+    "resources:verify": "node scripts/resource-pipeline.mjs verify-package",
     "resources:package": "node scripts/resource-pipeline.mjs package",
     "test": "python -m unittest discover -s tests -v"
   }

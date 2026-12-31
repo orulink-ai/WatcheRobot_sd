@@ -7,6 +7,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image
@@ -589,6 +590,68 @@ class ResourcePipelineTests(unittest.TestCase):
             self.assertEqual(12, len(decoded))
             expected = [PIPELINE.rgba_to_rgb565(img) for img, _ in frames]
             self.assertEqual(expected, decoded)
+
+    def test_verify_package_reads_both_regions_and_github_assets_without_repair(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = self.create_source(root)
+            bundle, mobile, dist = root / "bundle", root / "mobile", root / "dist"
+            version = "v0.1.2"
+            PIPELINE.build_resources(source, source / "sound", bundle, mobile, version)
+            with patch.object(PIPELINE, "verify_package", wraps=PIPELINE.verify_package) as check:
+                ota = PIPELINE.package_resources(bundle, mobile, dist, version)
+                check.assert_called_once_with(dist, version)
+            args = ["verify-package", "--version", version, "--dist-root", str(dist)]
+            run = subprocess.run(["node", str(SCRIPT.with_name("resource-pipeline.mjs")), *args],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertIn(ota["archive"]["sha256"], run.stdout)
+            for target in (dist / version / "github-assets" / "anim--boot.animpack",
+                           dist / "cn/WatcherRobot/sd" / version / "mobile/gif/boot.gif",
+                           dist / "cn/WatcherRobot/sd" / version / "ota-manifest.json"):
+                with self.subTest(target=target):
+                    original = target.read_bytes()
+                    target.write_bytes(b"corrupt")
+                    with self.assertRaises(PIPELINE.ResourceError):
+                        PIPELINE.verify_package(dist, version)
+                    self.assertEqual(target.read_bytes(), b"corrupt")
+                    target.write_bytes(original)
+            cn_root = dist / "cn/WatcherRobot/sd" / version
+            stray = cn_root / "files" / "unlisted.tmp"
+            stray.write_bytes(b"unlisted")
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.verify_package(dist, version)
+            stray.unlink()
+            if sys.platform != "win32":
+                copied = cn_root / "mobile/gif/boot.gif"
+                copied.unlink()
+                copied.symlink_to(dist / version / "mobile/gif/boot.gif")
+                with self.assertRaises(PIPELINE.ResourceError):
+                    PIPELINE.verify_package(dist, version)
+                copied.unlink()
+                copied.write_bytes((dist / version / "mobile/gif/boot.gif").read_bytes())
+            extra = dist / version / "github-assets/unexpected.bin"
+            extra.write_bytes(b"extra")
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.verify_package(dist, version)
+
+    def test_verify_allows_only_matching_detached_manifest_copy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, version = Path(tmp), "v0.1.2"
+            source = self.create_source(root)
+            bundle, mobile, dist = root / "bundle", root / "mobile", root / "dist"
+            PIPELINE.build_resources(source, source / "sound", bundle, mobile, version)
+            PIPELINE.package_resources(bundle, mobile, dist, version)
+            nested = dist / version / "files/resource_manifest.json.sig"
+            flat = dist / version / "github-assets/resource_manifest.json.sig"
+            nested.write_bytes(b"fixture")
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.verify_package(dist, version)
+            flat.write_bytes(b"fixture")
+            PIPELINE.verify_package(dist, version)
+            flat.write_bytes(b"different")
+            with self.assertRaises(PIPELINE.ResourceError):
+                PIPELINE.verify_package(dist, version)
 
     def test_package_emits_verified_regional_device_files_for_incremental_ota(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:

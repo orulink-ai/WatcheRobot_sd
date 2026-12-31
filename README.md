@@ -64,6 +64,12 @@ mobile/gif/<resource_id>.gif
 
 移动端目录记录三语 `display_names`、设备 `image_name`、可选 `action_file` / `sound_file`、文件大小和 SHA-256。
 
+## 交付前只读复核
+
+在本仓运行 `npm run resources:verify -- --version v0.1.2 --dist-root dist`，将版本替换为待验版本。平台分发器调用同名 Shell 或 PowerShell 入口的 `verify-package`。退出码 0 表示校验通过并输出整卡包 SHA-256，1 表示输入或内容异常，2 表示参数错误。只读模式不重建、不签名、不上传，不改变 latest。
+
+核对 GLOBAL、CN 版本目录中同一版本的区域 URL、整卡包、移动目录和 GIF、增量文件及 GitHub 扁平附件集合。国内上传会递归读取版本目录，因此拒绝未列出的额外文件、符号链接和非普通文件，仅额外允许清单签名附件。要求具有 device_files 的双区包，不用于旧版整卡单包。该检查不代替签名验证或公网下载验收。双区打包完成时自动调用相同的复核逻辑。若已生成 GLOBAL 的设备清单签名，嵌套文件和 GitHub 扁平副本必须同时存在、非空且内容一致。仅比对副本，签名有效性由签名工作流单独校验。
+
 ## 本地校验
 
 ```powershell
@@ -75,7 +81,7 @@ python -m unittest discover -s tests -v
 ```
 
 
-macOS/Linux 使用同名 `scripts/resource-pipeline.sh` 和相同的参数。后续发布在 package 时传入 `--cn-index previous-releases.json` 合并已有的国内版本。package 只生成文件，上传由 workspace 的 sd-publish 入口执行。国内从 v0.1.0 开始发布。
+macOS/Linux 使用同名 `scripts/resource-pipeline.sh` 和相同的参数。后续发布在 package 时传入 `--cn-index previous-releases.json` 合并已有的国内版本。package 只生成文件。正式发布由授权人员在独立签名仓分两阶段完成，先 stage，验收后 promote 相同版本。国内从 v0.1.0 开始发布。
 
 CN 与 GLOBAL 清单均使用 `region`、`archive.url`、`catalog.url`、`mobile.catalog.url` 和 `mobile.assets.base_url`。国内域名为 `https://download.orulink.cn/WatcherRobot/sd/`。桌面列表读取 `releases.json` 中的 `releases[].version` 和 `published_at`，选定后读取对应版本目录内的 `ota-manifest.json`。预览按 mobile_catalog.json 的 ID、显示名、大小与 SHA-256 读取 GIF。
 
